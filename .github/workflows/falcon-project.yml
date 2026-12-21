@@ -48,7 +48,7 @@ jobs:
         with:
           name: checked-project
           path: ${{ runner.temp }}/falcon-project
-      - name: Publish new immutable prerelease
+      - name: Publish new immutable project release
         env:
           GH_TOKEN: ${{ github.token }}
           FWF_PROJECT_OUTPUT: ${{ runner.temp }}/falcon-project

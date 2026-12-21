@@ -25,16 +25,90 @@ $fields['rh_hero_title'] = 'Kepastian Struktur.';
 $fields['rh_hero_secondary'] = 'Kebebasan Arsitektur.';
 $sample = [10, 500, 5, 25];
 foreach ($sample as $i => $number) { $fields['rh_stat_' . ($i + 1) . '_value'] = $number; }
-$projectIDs = get_option('rizal_fixture_projects', []);
-if (!$projectIDs) {
- for ($i = 1; $i <= 5; $i++) {
-  $draft = rizal_checked($repo->create('fwf_rm_project', ['title' => 'Contoh karya ' . str_pad((string)$i, 2, '0', STR_PAD_LEFT), 'body' => 'Data simulasi untuk menguji tampilan dan navigasi. Bukan proyek terverifikasi Rizal.', 'rp_location' => 'Lokasi contoh']));
-  $projectIDs[] = $draft['id'];
- }
- update_option('rizal_fixture_projects', $projectIDs, false);
+$projectIDs = get_option('rizal_fixture_projects', null);
+if ($projectIDs === null) {
+    $projects = [
+        ['Paviliun Sungai', 'Yogyakarta', 'Hunian', '2025', 'Kajian bentang atap dan struktur beton.'],
+        ['Ruang Belajar Teras', 'Sleman', 'Pendidikan', '2024', 'Kajian sistem rangka dan ruang bebas kolom.'],
+        ['Galeri Kota Lama', 'Semarang', 'Budaya', '2024', 'Studi sambungan dan pilihan struktur untuk ruang pamer.'],
+        ['Studio Kebun', 'Bantul', 'Komersial', '2023', 'Studi struktur ringan untuk ruang kerja terbuka.'],
+        ['Rumah Lereng', 'Magelang', 'Hunian', '2023', 'Kajian fondasi dan penempatan elemen penopang.'],
+    ];
+    $projectIDs = [];
+    foreach ($projects as [$title, $location, $category, $period, $scope]) {
+        $draft = rizal_checked($repo->create('fwf_rm_project', [
+            'title' => '[Contoh] ' . $title,
+            'body' => 'Proyek fiktif untuk preview lokal. ' . $scope,
+            'rp_location' => $location,
+            'rp_type' => $category,
+            'rp_period' => $period,
+            'rp_scope' => $scope,
+        ]));
+        $projectIDs[] = $draft['id'];
+        rizal_checked(wp_update_post(['ID' => $draft['id'], 'post_status' => 'publish'], true));
+    }
+    update_option('rizal_fixture_projects', $projectIDs, false);
+    foreach ($projectIDs as $i => $id) {
+        $key = 'rh_project_' . ($i + 1);
+        if (empty($fields[$key])) {
+            $fields[$key] = $id;
+        }
+    }
 }
-foreach ($projectIDs as $i => $id) { rizal_checked(wp_update_post(['ID' => $id, 'post_status' => 'publish'], true)); $fields['rh_project_' . ($i + 1)] = $id; }
 rizal_checked($repo->saveFields($home, Repository::metadataRevision($home, 'page'), $fields));
+
+if (!get_option('rizal_fixture_records_seeded')) {
+    $records = [
+        'profile' => [
+            'rpf_certificates' => [
+                '[Contoh] Sertifikasi kompetensi perencanaan struktur',
+                '[Contoh] Sertifikasi asesmen bangunan eksisting',
+                '[Contoh] Pelatihan pemodelan struktur beton',
+            ],
+            'rpf_books' => [
+                '[Contoh] Membaca Gambar Struktur',
+                '[Contoh] Catatan Struktur Bentang Lebar',
+                '[Contoh] Dasar Asesmen Bangunan',
+            ],
+            'rpf_publications' => [
+                '[Contoh] Kajian Susunan Kolom pada Ruang Terbuka',
+                '[Contoh] Studi Awal Struktur Bentang Lebar',
+                '[Contoh] Pencatatan Kondisi Bangunan Eksisting',
+            ],
+            'rpf_associations' => [
+                '[Contoh] Forum Rekayasa Struktur',
+                '[Contoh] Kelompok Diskusi Teknik Sipil',
+                '[Contoh] Komunitas Dokumentasi Bangunan',
+            ],
+        ],
+        'work' => [
+            'rw_journals' => [
+                '[Contoh] Kajian Susunan Kolom pada Ruang Terbuka | 2025 | Ringkasan fiktif tentang hubungan tata letak kolom dengan fleksibilitas denah.',
+                '[Contoh] Studi Awal Struktur Bentang Lebar | 2024 | Ringkasan fiktif mengenai beberapa pilihan sistem penopang untuk ruang tanpa kolom tengah.',
+                '[Contoh] Pencatatan Kondisi Bangunan Eksisting | 2023 | Ringkasan fiktif tentang cara menyusun data visual sebelum studi bangunan.',
+            ],
+            'rw_books' => [
+                '[Contoh] Membaca Gambar Struktur | 2025 | 1 | | | | Buku fiktif yang memperkenalkan cara membaca denah, potongan, dan detail.',
+                '[Contoh] Catatan Struktur Bentang Lebar | 2024 | 1 | | | | Buku fiktif tentang hubungan antara pilihan bentang dan kebutuhan ruang.',
+                '[Contoh] Dasar Asesmen Bangunan | 2023 | 1 | | | | Buku fiktif tentang pencatatan kondisi dan riwayat bangunan.',
+            ],
+        ],
+    ];
+    foreach ($records as $role => $lists) {
+        $id = $state['roles'][$role];
+        $existing = Schema::values($id, 'page');
+        $updates = [];
+        foreach ($lists as $key => $rows) {
+            if (array_key_exists($key, $existing) && trim($existing[$key]) === '') {
+                $updates[$key] = implode("\n", $rows);
+            }
+        }
+        if ($updates) {
+            rizal_checked($repo->saveFields($id, Repository::metadataRevision($id, 'page'), $updates));
+        }
+    }
+    update_option('rizal_fixture_records_seeded', true, false);
+}
 update_option('show_on_front', 'page'); update_option('page_on_front', $home); update_option('blog_public', 0);
 // Contact values only from the user supplied maintenance reference, for local visual matching.
 $maintenance = $state['roles']['maintenance'];
@@ -46,5 +120,5 @@ rizal_checked($repo->saveFields($maintenance, Repository::metadataRevision($main
 // Local-only banner lives in this throwaway installation, never in the theme ZIP.
 $mu = WP_CONTENT_DIR . '/mu-plugins'; wp_mkdir_p($mu);
 file_put_contents($mu . '/rizal-fixture.php', '<?php add_action("wp_body_open", static function () { echo \'<aside style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#171717;color:#fff;padding:6px 12px;font:12px Arial;text-align:center">Preview desain lokal. Angka, proyek, dan foto adalah contoh; belum untuk publikasi.</aside>\'; });');
-echo "Blueprint applied; 7 mapped Pages; 5 explicitly labelled sample projects; fields saved through Falcon Repository.\n";
+echo "Blueprint applied; 7 mapped Pages; sample projects, profile records, journals and books available in the local fixture.\n";
 echo json_encode(['home'=>$home,'maintenance'=>$state['roles']['maintenance'],'projects'=>$projectIDs]);

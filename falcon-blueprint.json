@@ -19,31 +19,31 @@
       "key": "profile",
       "title": "Profil",
       "slug": "profil",
-      "template": "default"
+      "template": "page-profile.php"
     },
     {
       "key": "services",
       "title": "Layanan",
       "slug": "layanan",
-      "template": "default"
+      "template": "page-services.php"
     },
     {
       "key": "work",
       "title": "Karya",
       "slug": "karya",
-      "template": "default"
+      "template": "page-work.php"
     },
     {
       "key": "education",
       "title": "Edukasi",
       "slug": "edukasi",
-      "template": "default"
+      "template": "page-edukasi.php"
     },
     {
       "key": "contact",
       "title": "Kontak",
       "slug": "kontak",
-      "template": "default"
+      "template": "page-kontak.php"
     },
     {
       "key": "maintenance",
@@ -503,6 +503,50 @@
             "kind": "text",
             "public": true,
             "required": false
+          },
+          {
+            "key": "rp_type",
+            "label": "Kategori proyek",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "help": "Gunakan nama kategori yang konsisten agar proyek masuk ke pilihan filter yang sama."
+          },
+          {
+            "key": "rp_period",
+            "label": "Periode proyek",
+            "kind": "text",
+            "public": true,
+            "required": false
+          },
+          {
+            "key": "rp_scope",
+            "label": "Lingkup kerja",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "help": "Tulis satu lingkup kerja per baris."
+          },
+          {
+            "key": "rp_gallery_2",
+            "label": "Foto galeri 2",
+            "kind": "image",
+            "public": true,
+            "required": false
+          },
+          {
+            "key": "rp_gallery_3",
+            "label": "Foto galeri 3",
+            "kind": "image",
+            "public": true,
+            "required": false
+          },
+          {
+            "key": "rp_gallery_4",
+            "label": "Foto galeri 4",
+            "kind": "image",
+            "public": true,
+            "required": false
           }
         ]
       },
@@ -764,25 +808,16 @@
             "default": "Lihat Jurnal"
           },
           {
-            "key": "rh_journal_target",
-            "label": "Jurnal — Page tujuan khusus",
-            "kind": "relationship",
-            "public": true,
-            "required": false,
-            "target": "page",
-            "help": "Jika kosong, mengikuti role Karya/Edukasi. Pilih Page terbit."
-          },
-          {
             "key": "rh_writing_title",
-            "label": "Tulisan — judul",
+            "label": "Buku — judul",
             "kind": "text",
             "public": true,
             "required": false,
-            "default": "Tulisan"
+            "default": "Buku"
           },
           {
             "key": "rh_writing_body",
-            "label": "Tulisan — pengantar",
+            "label": "Buku — pengantar",
             "kind": "textarea",
             "public": true,
             "required": false,
@@ -790,27 +825,18 @@
           },
           {
             "key": "rh_writing_image",
-            "label": "Tulisan — gambar",
+            "label": "Buku — gambar",
             "kind": "image",
             "public": true,
             "required": false
           },
           {
             "key": "rh_writing_cta",
-            "label": "Tulisan — label tombol",
+            "label": "Buku — label tombol",
             "kind": "text",
             "public": true,
             "required": false,
-            "default": "Lihat Tulisan"
-          },
-          {
-            "key": "rh_writing_target",
-            "label": "Tulisan — Page tujuan khusus",
-            "kind": "relationship",
-            "public": true,
-            "required": false,
-            "target": "page",
-            "help": "Jika kosong, mengikuti role Karya/Edukasi. Pilih Page terbit."
+            "default": "Lihat Buku"
           },
           {
             "key": "rh_education_title",
@@ -842,122 +868,395 @@
             "public": true,
             "required": false,
             "default": "Lihat Edukasi"
-          },
-          {
-            "key": "rh_education_target",
-            "label": "Edukasi — Page tujuan khusus",
-            "kind": "relationship",
-            "public": true,
-            "required": false,
-            "target": "page",
-            "help": "Jika kosong, mengikuti role Karya/Edukasi. Pilih Page terbit."
           }
         ],
         "page_roles": [
           "home"
         ]
       },
-      "rh_closing": {
-        "label": "Beranda — Kolaborasi dan footer",
+      "rpf_profile": {
+        "label": "Profil — Identitas dan kutipan",
         "active": true,
         "types": [
           "page"
         ],
+        "page_roles": [
+          "profile"
+        ],
         "fields": [
           {
-            "key": "rh_contact_title",
-            "label": "Judul kolaborasi",
-            "kind": "textarea",
-            "public": true,
-            "required": false,
-            "default": "Mari Mulai Percakapan."
-          },
-          {
-            "key": "rh_contact_description",
-            "label": "Pengantar kolaborasi",
-            "kind": "textarea",
-            "public": true,
-            "required": false,
-            "default": "Konsultasi proyek, kolaborasi profesional, atau diskusi akademik. Kami terbuka untuk berbagi ide dan peluang bersama."
-          },
-          {
-            "key": "rh_contact_cta",
-            "label": "Label tombol kontak",
-            "kind": "text",
-            "public": true,
-            "required": false,
-            "default": "Kanal Komunikasi"
-          },
-          {
-            "key": "rh_contact_image",
-            "label": "Foto kolaborasi",
-            "kind": "image",
-            "public": true,
-            "required": false
-          },
-          {
-            "key": "rh_footer_brand",
-            "label": "Identitas ringkas footer",
-            "kind": "text",
-            "public": true,
-            "required": false,
-            "default": "RME"
-          },
-          {
-            "key": "rh_footer_tagline",
-            "label": "Tagline footer",
+            "key": "rpf_tagline",
+            "label": "Tagline",
             "kind": "text",
             "public": true,
             "required": false,
             "default": "Precision in Every Structure"
           },
           {
-            "key": "rh_footer_name",
-            "label": "Nama besar footer",
+            "key": "rpf_name",
+            "label": "Nama",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Rizal\nMaulana",
+            "help": "Satu baris per bagian nama."
+          },
+          {
+            "key": "rpf_portrait",
+            "label": "Foto profil",
+            "kind": "image",
+            "public": true,
+            "required": false,
+            "help": "Pilih foto vertikal 4:5 dengan latar transparan. Jika kosong, foto bawaan akan dipakai."
+          },
+          {
+            "key": "rpf_portrait_alt",
+            "label": "Teks alternatif foto profil",
             "kind": "text",
             "public": true,
             "required": false,
-            "default": "RIZAL MAULANA ENGINEERING"
+            "default": "",
+            "help": "Isi deskripsi singkat foto. Jika kosong, nama profil dipakai."
           },
           {
-            "key": "rh_footer_copyright",
-            "label": "Copyright footer",
+            "key": "rpf_roles",
+            "label": "Peran",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Tenaga Ahli Struktur Bangunan\nDosen\nPeneliti\nPenulis\nEntrepreneur",
+            "help": "Satu peran per baris."
+          },
+          {
+            "key": "rpf_quote",
+            "label": "Kutipan",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Teknik sipil tidak hanya sekadar merancang kekuatan struktur bangunan. Teknik sipil juga bertujuan untuk menciptakan suasana masyarakat yang lebih aman-nyaman, dan kepastian lingkungan yang lebih baik dan berkelanjutan."
+          },
+          {
+            "key": "rpf_attribution",
+            "label": "Atribusi kutipan",
             "kind": "text",
             "public": true,
             "required": false,
-            "default": "© Rizal Maulana Engineering | website by asukayalab"
+            "default": "Rizal Maulana"
+          }
+        ]
+      },
+      "rpf_career": {
+        "label": "Profil — Pencapaian dan lini masa",
+        "active": true,
+        "types": [
+          "page"
+        ],
+        "page_roles": [
+          "profile"
+        ],
+        "fields": [
+          {
+            "key": "rpf_stats",
+            "label": "Pencapaian",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "10+ | Tahun Berkarya\n500+ | Proyek\n5+ | Kompetensi Ahli\n25+ | Jurnal Ilmiah\n5+ | Tahun Mengajar S1\n50+ | Karya Penelitian\n130 | Sinta\n5+ | Buku Ditulis",
+            "help": "Satu entri per baris. Format: Angka | Label. Contoh: 10+ | Tahun Berkarya."
           },
           {
-            "key": "rh_social_linkedin",
-            "label": "Tautan Linkedin",
-            "kind": "url",
+            "key": "rpf_timeline_title",
+            "label": "Judul lini masa",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Lini Masa\nPendidikan dan Karir Profesional",
+            "help": "Gunakan Enter jika judul perlu tampil dalam dua baris."
+          },
+          {
+            "key": "rpf_timeline",
+            "label": "Entri lini masa",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "2008–2011 | Sarjana Teknik – S1 | Universitas Islam Indonesia\n2012–2015 | Magister Teknik Sipil – S2 | Universitas Islam Indonesia\n2015–sekarang | Ahli Struktur Bangunan Profesional | Rizal Maulana Engineering\n2017–sekarang | Dosen Teknik Sipil | Institut Teknologi Nasional Yogyakarta\n2019–sekarang | Praktisi Pengendalian Resiko Kebencanaan",
+            "help": "Satu entri per baris. Format: Periode | Peran atau gelar | Institusi (opsional)."
+          }
+        ]
+      },
+      "rpf_records": {
+        "label": "Profil — Sertifikasi, karya, dan asosiasi",
+        "active": true,
+        "types": [
+          "page"
+        ],
+        "page_roles": [
+          "profile"
+        ],
+        "fields": [
+          {
+            "key": "rpf_certificates_title",
+            "label": "Judul Sertifikasi Kompetensi",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "default": "Sertifikasi Kompetensi"
+          },
+          {
+            "key": "rpf_certificates",
+            "label": "Daftar Sertifikasi Kompetensi",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "",
+            "help": "Satu item per baris. Tambah, hapus, atau pindahkan baris untuk mengatur daftar."
+          },
+          {
+            "key": "rpf_books_title",
+            "label": "Judul Karya Buku",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "default": "Karya Buku"
+          },
+          {
+            "key": "rpf_books",
+            "label": "Daftar Karya Buku",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "",
+            "help": "Satu item per baris. Tambah, hapus, atau pindahkan baris untuk mengatur daftar."
+          },
+          {
+            "key": "rpf_publications_title",
+            "label": "Judul Karya Ilmiah / Tulis",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "default": "Karya Ilmiah / Tulis"
+          },
+          {
+            "key": "rpf_publications",
+            "label": "Daftar Karya Ilmiah / Tulis",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "",
+            "help": "Satu item per baris. Tambah, hapus, atau pindahkan baris untuk mengatur daftar."
+          },
+          {
+            "key": "rpf_associations_title",
+            "label": "Judul Asosiasi Profesi",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "default": "Asosiasi Profesi"
+          },
+          {
+            "key": "rpf_associations",
+            "label": "Daftar Asosiasi Profesi",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "",
+            "help": "Satu item per baris. Tambah, hapus, atau pindahkan baris untuk mengatur daftar."
+          }
+        ]
+      },
+      "rw_content": {
+        "label": "Karya — Isi halaman",
+        "active": true,
+        "types": [
+          "page"
+        ],
+        "page_roles": [
+          "work"
+        ],
+        "fields": [
+          {
+            "key": "rw_intro",
+            "label": "Kalimat pembuka",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Struktur yang Terukur.\nArsitektur yang Tanpa Batas."
+          },
+          {
+            "key": "rw_journals",
+            "label": "Daftar jurnal",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "help": "Satu entri per baris. Judul | Tahun | Abstrak."
+          },
+          {
+            "key": "rw_books",
+            "label": "Daftar buku",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "help": "Satu entri per baris. Judul | Tahun | Cetakan | URL sampul | URL Tokopedia | URL Shopee | Abstrak. Gunakan kolom kosong untuk informasi yang belum ada."
+          }
+        ]
+      },
+      "rsv_content": {
+        "label": "Layanan — Isi halaman",
+        "active": true,
+        "types": [
+          "page"
+        ],
+        "page_roles": [
+          "services"
+        ],
+        "fields": [
+          {
+            "key": "rsv_eyebrow",
+            "label": "Label pembuka",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "default": "Layanan Rizal Maulana Engineering"
+          },
+          {
+            "key": "rsv_hero_title",
+            "label": "Judul pembuka",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Kendalikan\nResiko dengan"
+          },
+          {
+            "key": "rsv_hero_accent",
+            "label": "Lanjutan judul pembuka",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Struktur\nyang Terukur."
+          },
+          {
+            "key": "rsv_hero_description",
+            "label": "Pengantar",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Solusi rekayasa struktur untuk mengendalikan dan memetakan berbagai kemungkinan resiko yang dapat terjadi."
+          },
+          {
+            "key": "rsv_hero_cta",
+            "label": "Label tombol diskusi",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "default": "Diskusi Proyek"
+          },
+          {
+            "key": "rsv_hero_image",
+            "label": "Foto pembuka",
+            "kind": "image",
             "public": true,
             "required": false
           },
           {
-            "key": "rh_social_instagram",
-            "label": "Tautan Instagram",
-            "kind": "url",
+            "key": "rsv_analysis_title",
+            "label": "Judul Perhitungan & Analisa Struktur",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Perhitungan\n& Analisa Struktur"
+          },
+          {
+            "key": "rsv_analysis_description",
+            "label": "Deskripsi Perhitungan & Analisa Struktur",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Bukaan yang lebar, ruang tanpa kolom di tengah, dan susunan lantai yang berbeda memberi tuntutan tersendiri pada struktur bangunan. Analisis struktur membantu menilai bagaimana beban diteruskan dan pilihan struktur apa yang paling sesuai dengan kebutuhan ruang. Ketika tenaga ahli struktur dilibatkan sejak awal, keputusan ini bisa berkembang sejalan dengan rancangan arsitektur. Berbekal pengalaman di berbagai proyek, Rizal Maulana Engineering membantu menemukan solusi struktur yang aman, bisa dibangun, dan tetap mendukung gagasan arsiteknya."
+          },
+          {
+            "key": "rsv_analysis_image",
+            "label": "Foto Perhitungan & Analisa Struktur",
+            "kind": "image",
             "public": true,
             "required": false
           },
           {
-            "key": "rh_social_facebook",
-            "label": "Tautan Facebook",
-            "kind": "url",
+            "key": "rsv_assessment_title",
+            "label": "Judul Asesmen Struktur",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Asesmen Struktur"
+          },
+          {
+            "key": "rsv_assessment_description",
+            "label": "Deskripsi Asesmen Struktur",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Asesmen struktur membantu pemilik memahami kondisi bangunan sebelum melakukan renovasi, menambah lantai, atau mengubah fungsi ruang. Penilaian dilakukan dengan melihat kondisi di lapangan, meninjau dokumen yang tersedia, dan menilai kapasitas struktur terhadap rencana penggunaan. Dengan meninjau kondisi bangunan bersama pemilik, tim Rizal Maulana Engineering membantu menjelaskan temuan di lapangan serta langkah yang masuk akal untuk dipertimbangkan sebelum renovasi atau perubahan fungsi dimulai."
+          },
+          {
+            "key": "rsv_assessment_image",
+            "label": "Foto Asesmen Struktur",
+            "kind": "image",
             "public": true,
             "required": false
           },
           {
-            "key": "rh_social_threads",
-            "label": "Tautan Threads",
-            "kind": "url",
+            "key": "rsv_ded_title",
+            "label": "Judul Pembuatan DED",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Pembuatan DED"
+          },
+          {
+            "key": "rsv_ded_subtitle",
+            "label": "Subjudul DED",
+            "kind": "text",
+            "public": true,
+            "required": false,
+            "default": "(Detail Engineering Drawing)"
+          },
+          {
+            "key": "rsv_ded_description",
+            "label": "Deskripsi Pembuatan DED",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Gambar kerja yang jelas membantu pemilik, kontraktor, dan pengawas membicarakan pekerjaan dengan acuan yang sama. Dalam penyusunan Detail Engineering Design (DED) struktur, hasil perhitungan dituangkan ke dalam gambar dan spesifikasi sesuai kebutuhan proyek. Rizal Maulana Engineering menyusun detail tersebut dengan mempertimbangkan cara pekerjaan dilaksanakan, sehingga keputusan yang diambil saat perencanaan tetap terbaca ketika proyek masuk ke tahap konstruksi."
+          },
+          {
+            "key": "rsv_ded_image",
+            "label": "Foto Pembuatan DED",
+            "kind": "image",
+            "public": true,
+            "required": false
+          },
+          {
+            "key": "rsv_permits_title",
+            "label": "Judul Konsultasi PBG & SLF",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Konsultasi PBG & SLF"
+          },
+          {
+            "key": "rsv_permits_description",
+            "label": "Deskripsi Konsultasi PBG & SLF",
+            "kind": "textarea",
+            "public": true,
+            "required": false,
+            "default": "Asesmen struktur membantu pemilik memahami kondisi bangunan sebelum melakukan renovasi, menambah lantai, atau mengubah fungsi ruang. Penilaian dilakukan dengan melihat kondisi di lapangan, meninjau dokumen yang tersedia, dan menilai kapasitas struktur terhadap rencana penggunaan. Dengan meninjau kondisi bangunan bersama pemilik, tim Rizal Maulana Engineering membantu menjelaskan temuan di lapangan serta langkah yang masuk akal untuk dipertimbangkan sebelum renovasi atau perubahan fungsi dimulai."
+          },
+          {
+            "key": "rsv_permits_image",
+            "label": "Foto Konsultasi PBG & SLF",
+            "kind": "image",
             "public": true,
             "required": false
           }
-        ],
-        "page_roles": [
-          "home"
         ]
       }
     },
@@ -973,7 +1272,7 @@
   "instructions": [
     "Petakan maintenance ke Page existing agar rm_* dan konten lama tetap digunakan; jangan membuat duplikat.",
     "Beranda memakai named template page-home.php. Pilih homepage melalui WordPress secara terpisah. Dispatcher front-page.php menghormati template Page yang dipilih, termasuk maintenance.",
-    "Enam Page utama dan maintenance dibuat sebagai draft melalui Review/Apply manusia. Isi halaman selain Beranda/maintenance memakai editor native.",
+    "Enam Page utama dan maintenance dibuat sebagai draft melalui Review/Apply manusia. Profil memakai template page-profile.php dan grup field Profil. Layanan memakai template page-services.php dan grup field Layanan. Karya memakai template page-work.php, daftar Proyek Rizal published, dan grup field Karya. Edukasi memakai page-edukasi.php dan menampilkan Post dalam kategori edukasi. Kontak memakai page-kontak.php.",
     "Gunakan keep untuk definisi maintenance yang sudah ada; jangan mengubah kind/target rm_* atau menghapus nilai existing.",
     "Seluruh copy baru adalah draft kerja berdasarkan PDF/brief; review klaim, layanan, ejaan, foto dan hak penggunaan sebelum publish.",
     "Statistik default 0 tersembunyi; pilih maksimal lima Proyek Rizal published yang benar-benar terverifikasi. Jangan isi angka/proyek rekaan.",

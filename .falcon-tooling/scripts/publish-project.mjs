@@ -11,7 +11,9 @@ export function validateProjectArtifacts({root,expectedSha,repository}) {
   assert(/^[\w.-]+\/[\w.-]+$/.test(repository??'') && repository!=='asukayalab/FalconWF','Use the identified separate project repository');
   assert(/^[a-f0-9]{40}$/.test(expectedSha??''),'Expected full commit SHA required');
   const spec=JSON.parse(readFileSync(path.join(root,'project.json')));
-  assert(spec.status==='development' && /^\d+\.\d+\.\d+-(alpha|beta|rc)\.[1-9]\d*$/.test(spec.version),'Automatic stable publication awaits release acceptance');
+  const stable = spec.status === 'stable' && /^\d+\.\d+\.\d+$/.test(spec.version);
+  const development = spec.status === 'development' && /^\d+\.\d+\.\d+-(alpha|beta|rc)\.[1-9]\d*$/.test(spec.version);
+  assert(stable || development, 'Project version must match release status');
   assert(/^[a-z][a-z0-9-]{1,63}$/.test(spec.project_id) && !['falcon-wf','falcon-theme'].includes(spec.project_id));
   const output=process.env.FWF_PROJECT_OUTPUT;assert(output && path.isAbsolute(output),'Absolute FWF_PROJECT_OUTPUT required');
   const manifestFile=path.join(output,'project-manifest.json');
@@ -29,7 +31,7 @@ export function validateProjectArtifacts({root,expectedSha,repository}) {
   const head=git(['rev-parse','HEAD']),state=git(['status','--porcelain']),tracked=git(['ls-files','--error-unmatch','project.json',...spec.runtime]);
   assert(head.status===0 && head.stdout.trim()===expectedSha && state.status===0 && !state.stdout.trim() && tracked.status===0,'Source changed after build');
   const notes=path.join(root,'release-notes',`${spec.version}.md`);const relative=path.relative(realpathSync(root),realpathSync(notes));assert(relative!== '..' && !relative.startsWith('..'+path.sep) && !path.isAbsolute(relative),'Notes escaped project');assert(lstatSync(notes).isFile() && !lstatSync(notes).isSymbolicLink() && readFileSync(notes,'utf8').trim(),'Add project release notes');
-  return {root,artifactRoot:output,repository,commit:expectedSha,version:spec.version,tag:`v${spec.version}`,manifest,files:[zip,manifestFile],notes,title:spec.project_id};
+  return {root,artifactRoot:output,repository,commit:expectedSha,version:spec.version,tag:`v${spec.version}`,manifest,files:[zip,manifestFile],notes,prerelease:development,title:spec.project_id==='rizalmaulana'?'Rizal Maulana':spec.project_id};
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   assert(process.env.GITHUB_ACTIONS==='true' && process.env.GITHUB_EVENT_NAME==='push' && process.env.GITHUB_REF==='refs/heads/main','Publication requires the project main-push workflow');

@@ -5,7 +5,9 @@
  const header = document.querySelector('[data-menu]');
  if (header) {
   const toggle = header.querySelector('.menu-toggle'), panel = header.querySelector('nav');
-  panel.querySelectorAll('li').forEach((li, i) => li.style.setProperty('--menu-index', i));
+  const menuItems = panel.querySelectorAll('li');
+  menuItems.forEach((li, i) => li.style.setProperty('--menu-index', i));
+  panel.style.setProperty('--menu-last-index', Math.max(0, menuItems.length - 1));
   const open = state => {
    toggle.setAttribute('aria-expanded', String(state)); toggle.setAttribute('aria-label', state ? 'Tutup menu' : 'Buka menu');
    header.classList.toggle('is-open', state); panel.inert = !state;

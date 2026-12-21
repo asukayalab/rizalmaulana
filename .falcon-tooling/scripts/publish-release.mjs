@@ -86,6 +86,9 @@ export async function publishRelease({release, gh, validate = validateArtifacts}
   const checked = validate({root: release.root, expectedSha: release.commit, repository: release.repository});
   requireCondition(checked.tag === release.tag, 'Release tag changed after validation.');
   release = checked;
+  const isPrerelease = release.prerelease ?? true;
+  const prereleaseFlag = isPrerelease ? ['--prerelease'] : [];
+  const latestFlag = isPrerelease ? '--latest=false' : '--latest';
   const base = `repos/${release.repository}`;
   const existing = await findRelease(gh, base, release.tag);
   if (existing !== null) {
@@ -98,11 +101,11 @@ export async function publishRelease({release, gh, validate = validateArtifacts}
   if (commit === null) {
     await gh.run(['api', `${base}/git/refs`, '--method', 'POST', '-f', `ref=refs/tags/${release.tag}`, '-f', `sha=${release.commit}`]);
   }
-  await gh.run(['release', 'create', release.tag, '--repo', release.repository, '--target', release.commit, '--title', `${release.title ?? "Falcon WF"} ${release.version}`, '--notes-file', release.notes, '--draft', '--prerelease', '--latest=false', '--verify-tag']);
+  await gh.run(['release', 'create', release.tag, '--repo', release.repository, '--target', release.commit, '--title', `${release.title ?? "Falcon WF"} ${release.version}`, '--notes-file', release.notes, '--draft', ...prereleaseFlag, '--latest=false', '--verify-tag']);
   await gh.run(['release', 'upload', release.tag, ...release.files, '--repo', release.repository]);
   const draft = await findRelease(gh, base, release.tag);
   requireCondition(draft !== null, 'Uploaded draft is missing from authenticated release list.');
-  requireCondition(draft.tag_name === release.tag && draft.draft === true && draft.prerelease === true && draft.target_commitish === release.commit, 'Uploaded draft release identity does not match checked source.');
+  requireCondition(draft.tag_name === release.tag && draft.draft === true && draft.prerelease === isPrerelease && draft.target_commitish === release.commit, 'Uploaded draft release identity does not match checked source.');
   const expected = new Map(release.files.map(file => {
     const bytes = fileBytes(file, release.artifactRoot ?? release.root);
     return [path.basename(file), {size: bytes.length, digest: `sha256:${createHash('sha256').update(bytes).digest('hex')}`}];
@@ -115,7 +118,7 @@ export async function publishRelease({release, gh, validate = validateArtifacts}
   requireCondition(expected.size === 0, 'Draft release is missing a required asset.');
   // A tag created by another actor between the earlier read and draft creation must not escape the commit check.
   requireCondition(await tagCommit(gh, base, release.tag) === release.commit, 'Release tag changed before publication.');
-  await gh.run(['release', 'edit', release.tag, '--repo', release.repository, '--draft=false', '--prerelease', '--latest=false']);
+  await gh.run(['release', 'edit', release.tag, '--repo', release.repository, '--draft=false', ...prereleaseFlag, latestFlag]);
   return {status: 'published', tag: release.tag};
 }
 

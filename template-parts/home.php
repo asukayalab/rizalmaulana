@@ -8,6 +8,7 @@ use function Rizal\image;
 use function Rizal\icon;
 $projects = \Rizal\projects();
 $contact = role('contact');
+$work = role('work');
 ?>
 <main id="main">
   <div class="hero-track">
@@ -41,7 +42,7 @@ $contact = role('contact');
       <?php foreach ($projects as $index => $project): ?>
       <article class="project-slide" aria-label="<?php echo esc_attr(($index + 1) . ' dari ' . count($projects)); ?>">
         <div class="project-photo"><?php image('rp_cover', 'project', '', false, $project['id']); ?></div>
-        <div class="container project-caption"><h2><?php echo esc_html($project['title']); ?></h2><p><?php echo esc_html($project['location']); ?></p><?php link($project['url'], text('rh_project_cta')); ?></div>
+        <div class="container project-caption"><h2><?php echo esc_html($project['title']); ?></h2><p><?php echo esc_html($project['location']); ?></p><?php link($work !== '' ? $work . '#bangunan' : '', text('rh_project_cta')); ?></div>
       </article>
       <?php endforeach; ?>
     </div>
@@ -65,13 +66,30 @@ $contact = role('contact');
       <div class="service-cards"><?php for ($i = 1; $i <= 4; $i++): ?><article class="service-card" data-reveal><span class="service-number" aria-hidden="true"><?php echo '0' . $i; ?></span><h3><?php echo esc_html(text('rh_service_' . $i . '_title')); ?></h3><p><?php echo esc_html(text('rh_service_' . $i . '_body')); ?></p></article><?php endfor; ?></div>
     </div>
   </section>
-  <section id="pengetahuan" class="knowledge-section paper-section" aria-label="Jurnal, tulisan, dan edukasi"><div class="container"><p class="section-label knowledge-label" data-reveal><?php echo esc_html(text('rh_knowledge_label', 'KARYA LAINNYA')); ?></p></div><div class="container knowledge-list">
-    <?php foreach (['journal' => 'work', 'writing' => 'work', 'education' => 'education'] as $key => $target): ?>
-    <article class="knowledge-row" data-reveal><h2><?php echo esc_html(text('rh_' . $key . '_title')); ?></h2><figure><?php image('rh_' . $key . '_image', ['journal' => 'hero', 'writing' => 'knowledge', 'education' => 'project'][$key]); ?></figure><div class="knowledge-copy"><p><?php echo esc_html(text('rh_' . $key . '_body')); ?></p><?php $custom = value('rh_' . $key . '_target', 0); $targetPost = $custom ? get_post((int)$custom) : null; $url = $targetPost && $targetPost->post_status === 'publish' && $targetPost->post_password === '' ? get_permalink($targetPost) : role($target); link($url, text('rh_' . $key . '_cta')); ?></div></article>
+  <section id="pengetahuan" class="knowledge-section paper-section" aria-label="Jurnal, buku, dan edukasi"><div class="container"><p class="section-label knowledge-label" data-reveal><?php echo esc_html(text('rh_knowledge_label', 'KARYA LAINNYA')); ?></p></div><div class="container knowledge-list">
+    <?php
+    $knowledge = [
+        'journal' => ['hero', $work !== '' ? $work . '#jurnal' : ''],
+        'writing' => ['knowledge', $work !== '' ? $work . '#buku' : ''],
+        'education' => ['project', role('education')],
+    ];
+    foreach ($knowledge as $key => [$image, $url]):
+        $title = text('rh_' . $key . '_title');
+        $cta = text('rh_' . $key . '_cta');
+        // Preserve existing field data and refresh the previous default labels.
+        if ($key === 'writing') {
+            $title = $title === '' || $title === 'Tulisan' ? 'Buku' : $title;
+            $cta = $cta === '' || $cta === 'Lihat Tulisan' ? 'Lihat Buku' : $cta;
+        }
+    ?>
+        <article class="knowledge-row" data-reveal>
+            <h2><?php echo esc_html($title); ?></h2>
+            <figure><?php image('rh_' . $key . '_image', $image); ?></figure>
+            <div class="knowledge-copy">
+                <p><?php echo esc_html(text('rh_' . $key . '_body')); ?></p>
+                <?php link($url, $cta); ?>
+            </div>
+        </article>
     <?php endforeach; ?>
   </div></section>
-  <div class="closing-track">
-    <section id="kolaborasi" class="collaboration-section" aria-labelledby="contact-title"><div class="collaboration-photo"><?php image('rh_contact_image', 'contact'); ?></div><div class="container collaboration-copy" data-reveal><div><h2 id="contact-title"><?php echo esc_html(text('rh_contact_title')); ?></h2><p><?php echo esc_html(text('rh_contact_description')); ?></p></div><?php link($contact, text('rh_contact_cta')); ?></div></section>
-    <footer class="rizal-footer paper-section"><div class="container footer-top"><div><p class="footer-brand"><?php echo esc_html(text('rh_footer_brand')); ?></p><nav aria-label="Navigasi footer"><?php \Rizal\navigation(); ?></nav></div><div class="footer-right"><p><?php echo esc_html(text('rh_footer_tagline')); ?></p><ul class="social-links"><?php foreach (['linkedin' => 'LinkedIn', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'threads' => 'Threads'] as $key => $label): $url = text('rh_social_' . $key); if ($url !== ''): ?><li><a href="<?php echo esc_url($url, ['https', 'http']); ?>" rel="noopener noreferrer" target="_blank"><?php echo esc_html($label); ?></a></li><?php endif; endforeach; ?></ul></div></div><p class="footer-masthead" data-reveal><?php echo esc_html(text('rh_footer_name')); ?></p><div class="container footer-bottom"><a class="back-top pill" href="#main"><span>Kembali ke atas</span><span class="pill-icon"><?php echo icon('up'); ?></span></a><p><?php echo esc_html(text('rh_footer_copyright')); ?></p></div></footer>
-  </div>
 </main>

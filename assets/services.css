@@ -1,0 +1,247 @@
+.services-page {
+  --service-gutter: 10.2%;
+  --service-heading: clamp(2rem, 4.2vw, 5.25rem);
+  --service-body: clamp(1rem, 1.48vw, 1.375rem);
+  --service-panel-height: 56.25vw;
+  background: var(--color-paper);
+}
+
+.service-container { padding-inline: var(--service-gutter); }
+.service-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: clamp(6rem, 14dvh, 7rem) clamp(1rem, 6dvh, 4rem);
+}
+.service-photo { overflow: hidden; background: var(--color-paper-3); }
+.service-photo-inner { width: 100%; height: 100%; }
+.service-hero-photo, .service-assessment .service-photo { position: absolute; inset: 0; z-index: -2; }
+.service-hero-mist-layer, .service-hero-mist, .service-assessment::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.service-hero-mist {
+  background: linear-gradient(68deg, #fff 10%, rgb(255 255 255 / .96) 23%, rgb(255 255 255 / .58) 47%, rgb(255 255 255 / .12) 80%);
+}
+.service-hero-copy > * + * { margin-block-start: .8rem; }
+.service-eyebrow, .service-description { font-weight: 300; }
+.service-eyebrow {
+  display: inline-block;
+  padding: .3em 1.1em;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: clamp(.75rem, 1.18vw, 1rem);
+}
+.service-hero h1 { font-size: var(--service-heading); }
+.service-hero h1 > span { display: block; white-space: pre-line; }
+.service-hero-accent { color: #595959; }
+.service-description { font-size: var(--service-body); color: inherit; }
+.service-hero .service-description { max-width: 43ch; color: #424242; }
+
+.service-panel {
+  position: relative;
+  display: grid;
+  grid-template-columns: 47.8% 52.2%;
+  min-height: var(--service-panel-height);
+  background: var(--color-paper);
+}
+.service-panel .service-photo { grid-column: 2; grid-row: 1; }
+.service-assessment .service-photo { grid-area: auto; }
+.service-copy {
+  grid-column: 1;
+  grid-row: 1;
+  padding: clamp(3rem, 6vw, 7rem) 1.25rem clamp(3rem, 6vw, 7rem) calc(100vw * .102);
+  align-self: start;
+}
+.service-copy h2 { font-size: var(--service-heading); font-weight: 500; white-space: pre-line; text-wrap: initial; }
+.service-copy .service-description { margin-block-start: clamp(1.15rem, 3.25vw, 3.25rem); }
+.service-subtitle { font-size: clamp(1rem, 2.3vw, 2rem); font-style: italic; color: inherit; }
+.service-analysis { grid-template-columns: 51.2% 48.8%; min-height: 0; }
+.service-analysis .service-photo { margin: clamp(3rem, 7.7vw, 9rem) 16% clamp(3rem, 7.7vw, 9rem) 0; aspect-ratio: 787 / 1204; }
+.service-analysis h2 { line-height: 1.17; }
+.service-analysis .service-copy { padding-block-start: clamp(3rem, 7.7vw, 9rem); }
+.service-assessment { grid-template-columns: 51.2% 48.8%; isolation: isolate; color: var(--color-paper); }
+.service-assessment::before { background: linear-gradient(90deg, rgb(0 0 0 / .04) 20%, rgb(0 0 0 / .67) 80%); }
+.service-permits .service-photo { grid-column: 1; }
+.service-permits .service-copy, .service-assessment .service-copy {
+  grid-column: 2;
+  align-self: end;
+  padding-inline: 3.4vw calc(100vw * .102);
+}
+.service-assessment .service-copy { padding-inline-start: 0; }
+.service-assessment .service-description, .service-permits .service-description { margin-block-start: .8rem; }
+.service-ded .service-copy { align-self: center; }
+.service-assessment .service-photo-inner { scale: 1.08; }
+
+@media (max-width: 760px) {
+  .services-page { --service-gutter: 6%; --service-heading: clamp(2.1rem, 6.4vw, 3rem); }
+  .service-hero { align-items: end; }
+  .service-hero-photo img { object-position: 62% center; }
+  .service-hero-mist { background: linear-gradient(0deg, #fff 3%, rgb(255 255 255 / .94) 26%, rgb(255 255 255 / .1) 78%); }
+  .service-panel { display: flex; flex-direction: column; }
+  .service-copy, .service-analysis .service-copy, .service-permits .service-copy, .service-assessment .service-copy {
+    align-self: stretch;
+    padding: 3rem var(--service-gutter);
+  }
+  .service-panel .service-photo { order: 1; aspect-ratio: 5 / 4; }
+  .service-analysis .service-photo {
+    width: min(74%, 44svh);
+    align-self: center;
+    margin: 0 0 3rem;
+    aspect-ratio: 787 / 1204;
+  }
+  .service-assessment { justify-content: end; min-height: 44rem; }
+  .service-assessment .service-photo { aspect-ratio: auto; }
+  .service-assessment .media-image { object-position: 34% center; }
+  .service-assessment::before { background: linear-gradient(0deg, rgb(0 0 0 / .85) 4%, rgb(0 0 0 / .68) 45%, transparent 83%); }
+}
+
+.service-hero-action { width: fit-content; }
+.service-motion-line { display: block; }
+.service-motion-word { display: inline-block; }
+
+.service-analysis-track {
+  position: relative;
+  z-index: 1;
+  background: var(--color-paper);
+}
+.service-analysis-track.is-scroll-staged { min-height: 340svh; }
+.is-scroll-staged .service-analysis {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  align-items: center;
+}
+.service-analysis-track.is-scroll-staged .service-photo {
+  --analysis-center: 1;
+  --menu-clearance: calc(var(--rizal-header-top) + var(--rizal-header-height) + 1rem);
+  width: min(84%, 46svh, calc((100svh - 2 * var(--menu-clearance)) * 787 / 1204));
+  margin: 0;
+  translate: calc((-1.2vw - 50%) * var(--analysis-center));
+  z-index: 1;
+}
+.service-analysis-track.is-scroll-staged .service-copy {
+  align-self: center;
+  padding-block: 4rem;
+}
+
+.service-assessment-track.is-scroll-staged {
+  position: relative;
+  z-index: 2;
+  min-height: 395svh;
+}
+
+.service-analysis-track.is-scroll-staged + .service-assessment-track.is-scroll-staged {
+  margin-top: -100svh;
+}
+
+.is-scroll-staged .service-assessment {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  overflow: clip;
+  background: #fff;
+}
+
+.is-scroll-staged .service-assessment::before { display: none; }
+.is-scroll-staged .service-assessment .service-photo {
+  --assessment-width: 80%;
+  inset-inline: 0;
+  width: var(--assessment-width);
+  margin-inline: auto;
+}
+.is-scroll-staged .service-assessment .service-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 20%, rgb(0 0 0 / .67) 80%);
+}
+/* Overlap the tracks so Assessment stays pinned behind the incoming DED panels. */
+.service-ded-track.is-scroll-staged {
+  position: relative;
+  z-index: 3;
+  min-height: 425svh;
+  margin-top: -225svh;
+}
+.service-ded-track.is-scroll-staged .service-ded {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  background: transparent;
+  overflow: clip;
+}
+.service-ded-track.is-scroll-staged .service-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  background: var(--color-paper);
+}
+/* Consultation rises over the pinned DED section after its reading hold. */
+.service-permits-track.is-scroll-staged {
+  position: relative;
+  z-index: 4;
+  min-height: 390svh;
+  margin-top: -100svh;
+}
+/* Keep Consultation pinned until the collaboration block has covered it. */
+.services-page:has(.service-permits-track.is-scroll-staged) + .closing-track {
+  position: relative;
+  z-index: 5;
+  margin-top: -100svh;
+}
+@media (min-width: 761px) {
+  .services-page:has(.service-permits-track.is-scroll-staged) + .closing-track .collaboration-section { top: 0; }
+}
+.service-permits-track.is-scroll-staged .service-permits {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  isolation: isolate;
+  overflow: clip;
+}
+.service-permits-track.is-scroll-staged .service-photo {
+  position: absolute;
+  inset: 0;
+  grid-area: auto;
+  z-index: -1;
+  aspect-ratio: auto;
+}
+.service-permits-track.is-scroll-staged .service-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  background: var(--color-paper);
+}
+
+@media (max-width: 760px) {
+  .service-permits-track.is-scroll-staged .service-permits { justify-content: end; }
+  .service-permits-track.is-scroll-staged .service-copy { padding-block: 1.5rem; }
+}
+
+@media (max-width: 760px) {
+  .service-ded-track.is-scroll-staged .service-photo {
+    order: -1;
+    flex: none;
+    height: clamp(7rem, 30svh, 22rem);
+    aspect-ratio: auto;
+  }
+  .service-ded-track.is-scroll-staged .service-copy {
+    flex: 1;
+    padding-block: 1.5rem;
+  }
+}
+
+@media (max-width: 760px) {
+  .is-scroll-staged .service-assessment .service-photo::after {
+    background: linear-gradient(0deg, rgb(0 0 0 / .85) 4%, rgb(0 0 0 / .68) 45%, transparent 83%);
+  }
+}

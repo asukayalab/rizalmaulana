@@ -14,15 +14,19 @@ function role(string $key): string {
     return function_exists('FalconTheme\\projectPageUrl') ? \FalconTheme\projectPageUrl('@@PROJECT_ID@@', $key) : '';
 }
 function icon(string $name = 'arrow'): string {
-    $paths = ['arrow' => '<path d="M5 12h14m-6-6 6 6-6 6"/>', 'left' => '<path d="m14 6-6 6 6 6"/>', 'right' => '<path d="m10 6 6 6-6 6"/>', 'up' => '<path d="M12 19V5m-6 6 6-6 6 6"/>'];
+    $paths = ['arrow' => '<path d="M5 12h14m-6-6 6 6-6 6"/>', 'down-right' => '<path d="M6 6l12 12m-8 0h8v-8"/>', 'left' => '<path d="m14 6-6 6 6 6"/>', 'right' => '<path d="m10 6 6 6-6 6"/>', 'up' => '<path d="M12 19V5m-6 6 6-6 6 6"/>'];
     return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? $paths['arrow']) . '</svg>';
 }
 function link(string $url, string $label, string $class = ''): void {
-    if ($url === '' || $label === '') { return; }
-    echo '<a class="pill ' . esc_attr($class) . '" href="' . esc_url($url) . '"><span>' . esc_html($label) . '</span><span class="pill-icon">' . icon() . '</span></a>';
+    $href = esc_url($url);
+    if ($href === '' || $label === '') { return; }
+    echo '<a class="pill ' . esc_attr($class) . '" href="' . $href . '"><span>' . esc_html($label) . '</span><span class="pill-icon">' . icon() . '</span></a>';
 }
 function image(string $key, string $placeholder, string $alt = '', bool $priority = false, ?int $id = null): void {
-    $attachment = (int) value($key, 0, $id);
+    media_image((int) value($key, 0, $id), $placeholder, $alt, $priority);
+}
+
+function media_image(int $attachment, string $placeholder, string $alt = '', bool $priority = false): void {
     $attrs = ['class' => 'media-image', 'loading' => $priority ? 'eager' : 'lazy', 'decoding' => 'async', 'sizes' => '(max-width: 760px) 100vw, 80vw'];
     if ($priority) { $attrs['fetchpriority'] = 'high'; }
     if ($attachment > 0) {
@@ -38,11 +42,16 @@ function navigation(): void {
         wp_nav_menu(['theme_location' => 'rizal_primary', 'container' => false, 'depth' => 1, 'menu_class' => 'nav-list', 'fallback_cb' => false]);
         return;
     }
-    $labels = ['home' => 'Beranda', 'profile' => 'Profil', 'services' => 'Layanan', 'work' => 'Karya', 'education' => 'Edukasi', 'contact' => 'Kontak'];
+    $roles = ['home', 'profile', 'services', 'work', 'education', 'contact'];
+    $current_url = is_page() ? get_permalink(get_queried_object_id()) : '';
     echo '<ul class="nav-list">';
-    foreach ($labels as $key => $label) {
+    foreach ($roles as $key) {
         $url = role($key);
-        if ($url !== '') { echo '<li><a href="' . esc_url($url) . '">' . esc_html($label) . '</a></li>'; }
+        $label = global_text('rh_nav_' . $key);
+        if ($url !== '' && $label !== '') {
+            $current = $url === $current_url ? ' aria-current="page"' : '';
+            echo '<li><a href="' . esc_url($url) . '"' . $current . '>' . esc_html($label) . '</a></li>';
+        }
     }
     echo '</ul>';
 }
@@ -53,7 +62,7 @@ function projects(): array {
         $post = $id > 0 ? get_post($id) : null;
         if (!$post || $post->post_type !== 'fwf_rm_project' || $post->post_status !== 'publish' || $post->post_password !== '') { continue; }
         if (isset($items[$id])) { continue; }
-        $items[$id] = ['id' => $id, 'title' => get_the_title($id), 'location' => text('rp_location', '', $id), 'url' => get_permalink($id)];
+        $items[$id] = ['id' => $id, 'title' => get_the_title($id), 'location' => text('rp_location', '', $id)];
     }
     return array_values($items);
 }

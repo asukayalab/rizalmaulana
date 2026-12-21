@@ -5,19 +5,45 @@ Semua naskah baru adalah draft kerja untuk review. Foto bundled berasal dari `st
 | Bagian | Lokasi edit | Kosong / fallback |
 |---|---|---|
 | Hero | Beranda → Hero: dua frasa judul (mendukung multiline), pengantar, CTA, image | Default naskah paket melalui schema. Gambar kosong memakai referensi hero. |
-| Profil | Beranda → Profil dan statistik | Foto referensi `02.png`, bukan portrait terverifikasi. Alt dapat diisi. |
-| Statistik | Empat slot nilai integer, label, suffix di Profil | 0/kosong menyembunyikan statistik. Nilai preview 10/500/5/25 hanya fixture lokal. |
+| Perkenalan di Beranda | Beranda → Profil dan statistik | Foto referensi `02.png`, bukan portrait terverifikasi. Alt dapat diisi. |
+| Statistik Beranda | Beranda → Profil dan statistik, empat slot nilai integer, label, dan suffix | 0/kosong menyembunyikan statistik. Nilai preview 10/500/5/25 hanya fixture lokal. |
 | Karya pilihan | Beranda → Lima karya pilihan | Maksimal lima relationship ke Proyek Rizal. Duplikat, draft, private dan password disaring. Seluruh seksi disembunyikan jika kosong. |
 | Detail proyek | Proyek Rizal: native title/body + foto dan lokasi | Halaman single dasar. Tanpa foto memakai gambar referensi; wajib diganti sebelum tayang. |
 | Spirit kerja | Beranda → Spirit kerja, empat judul/uraian | Copy dari pengguna; review klaim sebelum publish. |
 | Layanan | Beranda → Ragam layanan, judul/pengantar dan empat judul/uraian | Empat slot tetap; bukan repeater. Copy draft, termasuk uraian PBG/SLF yang perlu persetujuan. |
-| Jurnal/Tulisan/Edukasi | Beranda → Jurnal, tulisan, edukasi | Gambar, teks, CTA dan relationship Page tujuan. Default target role Karya/Karya/Edukasi, bukan URL hardcoded. |
-| Kolaborasi/footer | Beranda → Kolaborasi dan footer | Teks, gambar, identitas footer, tagline, copyright, sosial. Tautan sosial kosong tidak tampil. |
+| Jurnal/Buku/Edukasi | Beranda → Karya lainnya | Gambar, teks, dan label tombol. Jurnal dan Buku menuju bagian terkait di Karya. Edukasi menuju halaman Edukasi. |
+| Kolaborasi global | Komponen Global → Kolaborasi | Label, judul, pengantar, teks tombol, dan foto. Tombol memakai halaman role Kontak. |
+| Footer global | Komponen Global → Footer | Logo, teks alternatif, tagline, nama besar, copyright, dan tautan sosial. Logo kosong memakai Logo RME bawaan. |
 | Navigasi | Menu native WordPress, lokasi Navigasi utama Rizal | Fallback role blueprint memakai permalink Page published aktual. Tidak menebak slug/ID. |
 | Maintenance | Page maintenance → field rm_* existing | Key dan jenis dipertahankan. Kontak baru kosong; isi dari data yang telah disetujui. Noindex hanya Page template ini. |
-| Profil/Layanan/Karya/Edukasi/Kontak | Native Page title/body | Struktur dasar siap diisi; desain rinci belum dibuat. |
+| Edukasi/Kontak | Native Page title/body | Isi sesuai kanal resmi. |
 
-Tombol menuju role draft/private/tidak tersedia tidak dirender. Preview draft baru biasanya belum menampilkan seluruh nav/CTA hingga target Page terbit; ini mengikuti visibility Falcon. Form kontak tidak termasuk dalam paket awal. Tidak ada endpoint/email delivery pura-pura.
+Tombol yang membutuhkan role published hanya tampil saat target tersedia. Diskusi Proyek di Layanan bisa menuju Kolaborasi jika role Kontak belum tersedia. Preview draft baru biasanya belum menampilkan seluruh nav/CTA hingga target Page terbit; ini mengikuti visibility Falcon. Form kontak tidak termasuk dalam paket awal. Tidak ada endpoint/email delivery pura-pura.
+
+## Halaman Profil
+
+Hubungkan role **Profil** ke halaman Profil yang sudah ada saat Review/Apply blueprint Falcon WF. Pilih template **Profil Rizal** dan terapkan ketiga grup field Profil. Kolaborasi dan Footer tetap dikelola melalui dua grup global di halaman Beranda yang dipetakan ke role **home**.
+
+| Grup | Isi | Format |
+|---|---|---|
+| Profil — Identitas dan kutipan | Tagline, nama, foto, teks alternatif, peran, kutipan, atribusi | Nama dan peran memakai Enter per baris. Foto kosong memakai potret PNG transparan bawaan. |
+| Profil — Pencapaian dan lini masa | Pencapaian, judul lini masa, entri pendidikan dan karier | Satu entri per baris. Contoh pencapaian `10+ | Tahun Berkarya`. Contoh lini masa `2008–2011 | Sarjana Teknik – S1 | Universitas Islam Indonesia`. Institusi opsional. |
+| Profil — Sertifikasi, karya, dan asosiasi | Judul dan daftar Sertifikasi Kompetensi, Karya Buku, Karya Ilmiah / Tulis, dan Asosiasi Profesi | Satu item per baris. Untuk mengubah urutan, pindahkan baris di field masing-masing. |
+
+Falcon WF alpha.24 memakai textarea dengan batas bawaan 2.000 byte per field. Jika editor menampilkan default multibaris dalam satu baris, masukkan kembali pemisah baris dengan Enter saat mengeditnya. Empat daftar Profil kosong secara bawaan. Entri contoh hanya dipakai saat preview lokal.
+
+## Halaman Layanan
+
+Saat Review/Apply Falcon WF, petakan role **Layanan** ke halaman Layanan dan pilih template **Layanan Rizal**. Grup **Layanan — Isi halaman** menyediakan 19 field, termasuk lima foto. Kolaborasi dan Footer dibaca dari grup global pada halaman Beranda.
+
+| Bagian | Field |
+|---|---|
+| Hero | Label, dua bagian judul, pengantar, label tombol Diskusi Proyek, dan foto. Gunakan Enter untuk pemisah baris judul. |
+| Empat layanan | Judul, deskripsi, dan foto masing-masing. Pembuatan DED juga punya subjudul. |
+
+Tombol **Diskusi Proyek** dan **Kanal Komunikasi** memakai permalink halaman yang dipetakan ke role **Kontak** sesudah halaman tersebut terbit. Sebelum itu, Diskusi Proyek menuju Kolaborasi dan Kanal Komunikasi disembunyikan. Isi tautan sosial di **Komponen Global → Footer**.
+
+Deskripsi bawaan Konsultasi PBG & SLF mengikuti PDF dan masih sama dengan Asesmen Struktur. Field deskripsinya bisa diisi secara terpisah.
 
 ## Motion
 
@@ -32,3 +58,25 @@ Foto hero arsitektur 16:9 (minimal 1600 px), foto profil vertikal 4:5, foto untu
 ## Label seksi — alpha.2
 
 Enam label outline dari PDF dikembalikan: STRUCTURAL ENGINEER, RIZAL MAULANA ENGINEERING, KARYA PILIHAN, SPIRIT KERJA, RAGAM LAYANAN dan KARYA LAINNYA. Label dapat diedit lewat enam field opsional rh_*_label setelah Review/Apply struktur baru. Update kode saja langsung menampilkan fallback desain pada schema alpha.1. Label Karya Pilihan mengikuti visibilitas seksi proyek: pilih minimal satu Proyek Rizal published pada slot Beranda untuk memunculkannya. Tidak ada proyek dummy yang diimpor ke hosting.
+
+## Karya
+
+Di WordPress, buka **Proyek Rizal → Tambah Baru** untuk membuat entri proyek. Judul pos menjadi nama proyek. Di grup **Detail proyek**, isi kategori, periode, lokasi, lingkup kerja satu per baris, foto utama, dan sampai tiga foto tambahan dari Pustaka Media. Portofolio mengambil proyek yang sudah dipublikasikan dan membentuk pilihan filter dari data yang tersedia. Pakai ejaan yang sama untuk kategori, lokasi, periode, dan lingkup yang ingin dikelompokkan.
+
+Pada halaman **Karya**, pilih template **Karya Rizal**. Grup **Karya — Isi halaman** menyimpan kalimat pembuka, daftar jurnal, dan daftar buku.
+
+## Edukasi
+
+Gunakan template **Edukasi Rizal** pada halaman Edukasi. Buat kategori Post dengan slug `edukasi`, lalu tetapkan kategori tersebut pada setiap artikel yang akan tampil di daftar. Kategori tambahan menjadi label topik. Ringkasan, gambar unggulan, dan isi artikel dikelola dari editor Post. Daftar menampilkan hingga 10 artikel publik per halaman. Post di kategori lain dan detail Proyek tetap memakai tampilan masing-masing.
+
+## Komponen global
+
+Di sidebar Dashboard WordPress, buka **Komponen Global** untuk mengedit Navigasi, Kolaborasi, dan Footer. Halaman ini tersedia bagi pengguna yang dapat mengelola pengaturan WordPress. Foto kolaborasi dan logo dipilih dari Pustaka Media. Jika **Navigasi utama Rizal** memakai menu WordPress, item dan urutannya diedit dari pengelola menu.
+
+Pengaturan baru disimpan sebagai opsi situs. Nilai lama dari Beranda tetap dibaca sampai masing-masing field disimpan di menu baru. Pada instalasi yang sebelumnya sudah menerapkan blueprint lama, grup Falcon lama bisa dinonaktifkan di Builder setelah pengaturan baru tersimpan. Setup baru tidak menambahkan grup tersebut pada editor Beranda.
+
+## Data contoh untuk preview lokal
+
+Fixture lokal mengisi daftar Profil dan Karya yang masih kosong. Semua judul simulasi diberi awalan **[Contoh]**. Untuk membersihkannya, hapus baris tersebut dari daftar di editor **Profil** dan **Karya**, lalu pindahkan entri proyek contoh ke Tong Sampah di **Project**. Fixture mencatat pengisian pertama agar data yang dihapus tidak kembali saat dijalankan ulang. Data contoh disimpan di database preview.
+
+Halaman Kontak memakai Footer global dan melewati section Kolaborasi.

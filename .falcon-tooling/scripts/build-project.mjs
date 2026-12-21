@@ -18,7 +18,9 @@ const source=args.length?path.resolve(args[1]):'examples/projects/falcon-referen
 const spec=JSON.parse(readFileSync(`${source}/project.json`));
 assert.equal(spec.schema,1);assert.match(spec.project_id,/^[a-z][a-z0-9-]{1,63}$/);assert(!['falcon-wf','falcon-theme'].includes(spec.project_id));
 assert.equal(spec.package.id,spec.project_id);assert.equal(spec.package.type,'theme');assert.equal(spec.package.parent,'falcon-theme');
-assert.match(spec.version,/^\d+\.\d+\.\d+-(alpha|beta|rc)\.[1-9]\d*$/);assert.equal(spec.status,'development');
+const validStable = spec.status === 'stable' && /^\d+\.\d+\.\d+$/.test(spec.version);
+const validDevelopment = spec.status === 'development' && /^\d+\.\d+\.\d+-(alpha|beta|rc)\.[1-9]\d*$/.test(spec.version);
+assert(validStable || validDevelopment, 'Project version must match release status');
 assert(Array.isArray(spec.runtime) && new Set(spec.runtime).size===spec.runtime.length);
 for(const required of contract.required_files) assert(spec.runtime.includes(required),`Project runtime requires ${required}; add it before building a release`);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
