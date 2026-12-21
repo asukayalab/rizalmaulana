@@ -40,8 +40,29 @@ foreach (get_posts([
     ];
 }
 
-$read_publications = static function (string $key, array $columns): array {
+$read_publications = static function (string $type, string $key, array $columns): array {
     $items = [];
+    foreach (get_posts([
+        'post_type' => $type,
+        'post_status' => 'publish',
+        'has_password' => false,
+        'numberposts' => -1,
+        'orderby' => ['menu_order' => 'ASC', 'date' => 'DESC', 'ID' => 'DESC'],
+    ]) as $publication) {
+        $id = $publication->ID;
+        $item = [
+            'title' => get_the_title($id),
+            'abstract' => trim(wp_strip_all_tags(get_the_excerpt($id))),
+        ];
+        foreach (array_diff($columns, ['title', 'abstract']) as $column) {
+            $item[$column] = $column === 'image'
+                ? (get_the_post_thumbnail_url($id, 'medium_large') ?: '')
+                : text('rpub_' . $column, '', $id);
+        }
+        $items[] = $item;
+    }
+
+    // Existing Karya pages can still have publications stored as text rows.
     foreach (preg_split('/\R/', text($key)) as $line) {
         $values = array_map('trim', explode('|', $line, count($columns)));
         if ($values[0] === '') { continue; }
@@ -52,8 +73,8 @@ $read_publications = static function (string $key, array $columns): array {
 
 $sections = [
     'projects' => ['Portofolio Proyek', $projects, 10, ''],
-    'journals' => ['Jurnal', $read_publications('rw_journals', ['title', 'year', 'abstract']), 5, 'jurnal / publikasi ilmiah'],
-    'books' => ['Buku', $read_publications('rw_books', ['title', 'year', 'edition', 'image', 'tokopedia', 'shopee', 'abstract']), 5, 'buku'],
+    'journals' => ['Jurnal', $read_publications('fwf_rm_journal', 'rw_journals', ['title', 'year', 'abstract']), 5, 'jurnal / publikasi ilmiah'],
+    'books' => ['Buku', $read_publications('fwf_rm_book', 'rw_books', ['title', 'year', 'edition', 'image', 'tokopedia', 'shopee', 'abstract']), 5, 'buku'],
 ];
 $section_ids = ['projects' => 'bangunan', 'journals' => 'jurnal', 'books' => 'buku'];
 $contact = role('contact') ?: '#kolaborasi';

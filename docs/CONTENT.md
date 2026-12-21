@@ -63,11 +63,17 @@ Enam label outline dari PDF dikembalikan: STRUCTURAL ENGINEER, RIZAL MAULANA ENG
 
 Di WordPress, buka **Proyek Rizal → Tambah Baru** untuk membuat entri proyek. Judul pos menjadi nama proyek. Di grup **Detail proyek**, isi kategori, periode, lokasi, lingkup kerja satu per baris, foto utama, dan sampai tiga foto tambahan dari Pustaka Media. Portofolio mengambil proyek yang sudah dipublikasikan dan membentuk pilihan filter dari data yang tersedia. Pakai ejaan yang sama untuk kategori, lokasi, periode, dan lingkup yang ingin dikelompokkan.
 
-Pada halaman **Karya**, pilih template **Karya Rizal**. Grup **Karya — Isi halaman** menyimpan kalimat pembuka, daftar jurnal, dan daftar buku.
+Pada halaman **Karya**, pilih template **Karya Rizal**. Grup **Karya — Isi halaman** menyimpan kalimat pembuka dan daftar publikasi lama. Untuk entri baru gunakan menu berikut, setelah jenis konten dan grup field baru diterapkan di Falcon.
+
+- **Buku → Add Post**. Isi judul, ringkasan (Excerpt), sampul (Featured image), tahun terbit, cetakan, dan tautan toko bila tersedia.
+- **Jurnal → Add Post**. Isi judul, abstrak (Excerpt), dan tahun publikasi.
+- Setelah dipublikasikan, entri muncul di bagian Buku atau Jurnal pada halaman Karya. Daftar lama masih tampil. Jika memindahkan satu publikasi lama ke editor baru, hapus baris lamanya setelah entri pengganti terbit agar publikasi tampil sekali.
+
+Jika editor **Proyek Rizal** hanya menampilkan Foto utama dan Lokasi, pilih **Gunakan definisi paket** untuk **groups / rp_details — Detail proyek** saat Review/Apply Falcon. Paket memakai key Foto utama dan Lokasi yang sama serta menambahkan Kategori, Periode, Lingkup kerja dan tiga foto galeri.
 
 ## Edukasi
 
-Gunakan template **Edukasi Rizal** pada halaman Edukasi. Buat kategori Post dengan slug `edukasi`, lalu tetapkan kategori tersebut pada setiap artikel yang akan tampil di daftar. Kategori tambahan menjadi label topik. Ringkasan, gambar unggulan, dan isi artikel dikelola dari editor Post. Daftar menampilkan hingga 10 artikel publik per halaman. Post di kategori lain dan detail Proyek tetap memakai tampilan masing-masing.
+Gunakan template **Edukasi Rizal** pada halaman Edukasi. Setelah jenis konten Edukasi diterapkan di Falcon, buat artikel dari **Edukasi → Add Post** dan isi judul, isi, ringkasan, dan gambar unggulan. Kategori bisa digunakan sebagai label topik. Artikel lama di **Posts** dengan kategori `edukasi` tetap tampil dengan URL masing-masing. Daftar menampilkan hingga 10 artikel publik per halaman.
 
 ## Komponen global
 

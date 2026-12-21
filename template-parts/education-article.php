@@ -4,14 +4,9 @@ if (!defined('ABSPATH')) { exit; }
 
 $category = education_category();
 $archive = role('education');
-$related = new \WP_Query([
-    'post_type' => 'post',
-    'post_status' => 'publish',
-    'category__in' => [$category],
+$related = education_query([
     'post__not_in' => [get_the_ID()],
-    'has_password' => false,
     'posts_per_page' => 2,
-    'ignore_sticky_posts' => true,
     'no_found_rows' => true,
 ]);
 ?>

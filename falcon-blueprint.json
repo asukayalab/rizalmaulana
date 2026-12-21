@@ -1258,6 +1258,59 @@
             "required": false
           }
         ]
+      },
+      "rpub_journal": {
+        "label": "Detail jurnal",
+        "active": true,
+        "types": [
+          "fwf_rm_journal"
+        ],
+        "fields": [
+          {
+            "key": "rpub_year",
+            "label": "Tahun publikasi",
+            "kind": "text",
+            "public": true,
+            "required": false
+          }
+        ]
+      },
+      "rpub_book": {
+        "label": "Detail buku",
+        "active": true,
+        "types": [
+          "fwf_rm_book"
+        ],
+        "fields": [
+          {
+            "key": "rpub_year",
+            "label": "Tahun terbit",
+            "kind": "text",
+            "public": true,
+            "required": false
+          },
+          {
+            "key": "rpub_edition",
+            "label": "Cetakan ke-",
+            "kind": "text",
+            "public": true,
+            "required": false
+          },
+          {
+            "key": "rpub_tokopedia",
+            "label": "URL Tokopedia",
+            "kind": "url",
+            "public": true,
+            "required": false
+          },
+          {
+            "key": "rpub_shopee",
+            "label": "URL Shopee",
+            "kind": "url",
+            "public": true,
+            "required": false
+          }
+        ]
       }
     },
     "types": {
@@ -1265,6 +1318,24 @@
         "label": "Proyek Rizal",
         "active": true,
         "slug": "proyek",
+        "model": "post"
+      },
+      "fwf_rm_book": {
+        "label": "Buku",
+        "active": true,
+        "slug": "buku-rizal",
+        "model": "post"
+      },
+      "fwf_rm_journal": {
+        "label": "Jurnal",
+        "active": true,
+        "slug": "jurnal-rizal",
+        "model": "post"
+      },
+      "fwf_rm_education": {
+        "label": "Edukasi",
+        "active": true,
+        "slug": "artikel-edukasi",
         "model": "post"
       }
     }

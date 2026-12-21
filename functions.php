@@ -4,6 +4,9 @@ require_once __DIR__ . '/inc/content.php';
 require_once __DIR__ . '/inc/global-components.php';
 if (is_admin()) {
     require_once __DIR__ . '/inc/global-components-admin.php';
+    add_action('admin_menu', static function (): void {
+        remove_menu_page('edit.php?post_type=fwf_project');
+    }, 999);
 }
 require_once __DIR__ . '/inc/education.php';
 

@@ -6,7 +6,7 @@ Beranda WordPress mengikuti desain `beranda rm 01.pdf` dan skenario motion pengg
 
 - `page-home.php`: delapan bagian Beranda. `page-maintenance.php`: halaman sementara tersendiri.
 - `page.php`, `single.php`, `index.php`: renderer dasar untuk Page/karya dan fallback. Halaman lain belum didesain khusus.
-- `falcon-blueprint.json`: tujuh role Page, kelompok field khusus Beranda/maintenance dan jenis konten Proyek Rizal.
+- `falcon-blueprint.json`: tujuh role Page, kelompok field Falcon, dan jenis konten Proyek Rizal, Buku, Jurnal, serta Edukasi.
 - Native JavaScript + CSS: menu gulung, hero/mist, transisi menimpa, profil/layanan sticky, count-up, lima proyek manual/swipe, Spirit Kerja terkait scroll, reveal dan reduced motion. Tanpa GSAP atau library eksternal.
 - `.falcon-tooling` + `.github`: kit builder/publisher Falcon alpha.24. Push `main` dari commit bersih akan membuat rilis proyek sesuai versi dan status di `project.json`. Versi stabil terbit sebagai rilis reguler dan versi pengembangan sebagai prerelease. Tidak deploy ke WordPress.
 

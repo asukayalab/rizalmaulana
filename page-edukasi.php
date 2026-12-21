@@ -4,7 +4,7 @@
  */
 if (!defined('ABSPATH')) { exit; }
 
-use function Rizal\{education_category, education_date, education_topic, icon, link};
+use function Rizal\{education_category, education_date, education_query, education_topic, icon, link};
 
 get_header();
 $category = education_category();
@@ -17,23 +17,18 @@ $archive_pages = 0;
 $total = 0;
 $page_size = 10;
 
-if ($category && !post_password_required()) {
+if (!post_password_required()) {
     $args = [
-        'post_type' => 'post',
-        'post_status' => 'publish',
-        'category__in' => [$category],
-        'has_password' => false,
         'posts_per_page' => $page_size,
-        'ignore_sticky_posts' => true,
         'orderby' => ['date' => 'DESC', 'ID' => 'DESC'],
     ];
     // Count from the first page, including when the requested offset is beyond the archive.
-    $query = new WP_Query($args);
+    $query = education_query($args);
     $total = (int) $query->found_posts;
     $archive_pages = (int) $query->max_num_pages;
     $archive_page = min($archive_page, max(1, $archive_pages));
     if ($archive_page > 1) {
-        $query = new WP_Query($args + ['paged' => $archive_page, 'no_found_rows' => true]);
+        $query = education_query($args + ['paged' => $archive_page, 'no_found_rows' => true]);
     }
 }
 
