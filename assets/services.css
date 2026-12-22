@@ -9,7 +9,7 @@
 .service-hero {
   position: relative;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   display: grid;
   align-items: center;
   min-height: var(--rizal-viewport-height);
@@ -18,6 +18,9 @@
 .service-photo { overflow: hidden; background: var(--color-paper-3); }
 .service-photo-inner { width: 100%; height: 100%; }
 .service-hero-photo, .service-assessment .service-photo { position: absolute; inset: 0; z-index: -2; }
+.service-hero-photo { z-index: 0; }
+.service-hero-photo > img { position: absolute; inset: 0; }
+.service-hero-copy { position: relative; z-index: 2; }
 .service-hero-mist-layer, .service-hero-mist, .service-assessment::before {
   content: '';
   position: absolute;
@@ -25,7 +28,9 @@
   z-index: -1;
   pointer-events: none;
 }
+.service-hero-mist-layer { z-index: 1; }
 .service-hero-mist {
+  z-index: auto;
   background: linear-gradient(68deg, #fff 10%, rgb(255 255 255 / .96) 23%, rgb(255 255 255 / .58) 47%, rgb(255 255 255 / .12) 80%);
 }
 .service-hero-copy > * + * { margin-block-start: .8rem; }

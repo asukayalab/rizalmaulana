@@ -100,7 +100,8 @@
     };
     const gateScroll = () => {
       const y = window.scrollY;
-      if (y > previousY) {
+      // Let scrollbar jumps and anchor navigation pass earlier reveals.
+      if (y > previousY && y - previousY < screenHeight()) {
         const gate = gates.find(({ trigger, animation, lockAtStart }) => {
           const limit = lockAtStart ? Math.ceil(trigger.start) : trigger.end;
           return previousY <= limit + 2 && y > limit && animation.progress() < 1;
@@ -256,50 +257,73 @@
 
     if (stage && records.length) {
       const frame = stage.querySelector('.rp-record-frame');
-      stage.style.setProperty('--rp-record-count', records.length);
       stage.classList.add('rp-records-stage');
-
-      const reveals = records.map((panel, index) => {
-        const heading = panel.querySelector('h2');
-        const rows = panel.querySelectorAll('li');
-        const reveal = gsap.timeline({ paused: true, defaults: { ease, immediateRender: false } });
-        reveal.from(heading, {
-          opacity: .25, y: index === 0 ? 0 : -10,
-          ...(index === 0 ? { letterSpacing: '-.045em' } : {}), duration: .58,
-          clearProps: 'transform,letterSpacing',
-        });
-        reveal.from(rows, {
-          opacity: 0, x: -10, ...(!touch.matches ? { clipPath: 'inset(0 100% 0 0)' } : {}),
-          duration: .42, stagger: { amount: .72 }, clearProps: 'transform,clipPath',
-        }, '-=.14');
-        return reveal;
-      });
       const clamp = gsap.utils.clamp(0, 1);
-      let lastProgress = -1;
+      const panels = records.map(panel => ({
+        panel, title: panel.querySelector('h2 span'), list: panel.querySelector('ul'),
+        rows: [...panel.querySelectorAll('li')], revealed: 0,
+      }));
+
+      // Give long lists their own page travel, without a nested scroll container.
+      const measure = () => {
+        frame.style.removeProperty('--rp-title-height');
+        const height = Math.max(...panels.map(({ title }) => title.offsetHeight));
+        frame.style.setProperty('--rp-title-height', height + 'px');
+        const screen = frame.offsetHeight;
+        let start = 0;
+        panels.forEach(item => {
+          item.start = start;
+          item.extra = Math.max(0, item.list.scrollHeight - item.list.clientHeight);
+          start += screen + item.extra;
+        });
+        stage.style.height = (start + screen) + 'px';
+        renderStage();
+      };
+      // Save the reading position before a breakpoint changes the preceding pin spacers.
+      let anchor = null;
+      let width = innerWidth;
+      let height = innerHeight;
       const renderStage = () => {
-        const top = stage.getBoundingClientRect().top;
-        const distance = Math.max(1, stage.offsetHeight - frame.offsetHeight);
-        const fraction = clamp(-top / distance);
-        const progress = fraction * records.length;
-        if (top < screenHeight() * .75 && top > 0 && reveals[0].progress() === 0) reveals[0].play();
-        if (progress === lastProgress) return;
-        lastProgress = progress;
-        const current = Math.min(records.length - 1, Math.floor(progress));
-        const fade = current < records.length - 1 ? softenArrival(clamp((progress - current - .68) / .32)) : 0;
-        const readable = current + Number(fade >= .5);
+        const screen = Math.max(1, frame.offsetHeight);
+        const travel = -stage.getBoundingClientRect().top;
+        const position = panels.findLastIndex(item => travel >= item.start);
+        const current = Math.max(0, position);
+        const item = panels[current];
+        const local = (travel - item.start) / screen;
+        if (width === innerWidth && height === innerHeight) {
+          anchor = travel >= 0 && travel < item.start + screen + item.extra
+            ? { current, fraction: (travel - item.start) / (screen + item.extra) }
+            : null;
+        }
+        const exit = current === panels.length - 1 ? 0 :
+          clamp((local - item.extra / screen - .64) / .36);
+        // Swap titles only when the previous one has fully faded out.
+        const next = exit >= .75;
+        const visible = current + Number(next);
+        panels.forEach(({ panel }, index) => {
+          panel.style.visibility = index === visible ? 'visible' : 'hidden';
+          panel.inert = index !== visible;
+        });
+        const activePanel = panels[visible];
+        const { title, list, rows } = activePanel;
+        const entry = visible === 0 ? clamp((local + .72) / .4) : 1;
+        const titleOpacity = next ? (exit - .75) * 4 : 1 - clamp((exit - .5) * 4);
+        title.style.opacity = softenArrival(titleOpacity * entry);
+        title.style.letterSpacing = (-.045 * (1 - entry)) + 'em';
+        frame.style.setProperty('--rp-icon', entry);
+        const fade = next ? 1 : softenArrival(clamp(exit / .86));
+        list.style.opacity = 1 - fade;
+        list.style.transform = 'translateY(' + (-24 * fade) + 'px)';
+        list.scrollTop = next ? 0 : Math.min(item.extra, Math.max(0, (local - .36) * screen));
 
-        records.forEach((panel, index) => {
-          const opacity = index === current ? 1 - fade : index === current + 1 ? fade : 0;
-          const reveal = reveals[index];
-          if (index < current || (opacity > 0 && fraction === 1)) {
-            if (reveal.progress() < 1) reveal.progress(1).pause();
-          } else if (opacity > 0 && progress > 0 && reveal.progress() === 0) {
-            reveal.play();
-          }
-
-          panel.style.opacity = opacity;
-          panel.style.visibility = opacity > 0 ? 'visible' : 'hidden';
-          panel.inert = index !== readable;
+        // Keep completed reveals readable on the way back, even after a scrollbar jump.
+        for (let i = 0; i < visible; i++) panels[i].revealed = 1;
+        const reveal = next ? 0 : clamp((local + (visible === 0 ? .32 : 0)) / .36);
+        activePanel.revealed = Math.max(activePanel.revealed, reveal);
+        rows.forEach((row, i) => {
+          const delay = rows.length > 1 ? .65 * i / (rows.length - 1) : 0;
+          const progress = softenArrival(clamp((activePanel.revealed - delay) / .35));
+          row.style.clipPath = progress === 1 ? '' : 'inset(0 ' + ((1 - progress) * 100) + '% 0 0)';
         });
       };
       let request = 0;
@@ -311,12 +335,49 @@
         });
       };
       window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule, { passive: true });
-      renderStage();
+      let resizeFrame = 0;
+      const resize = () => {
+        if (resizeFrame || (width === innerWidth && height === innerHeight)) return;
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = 0;
+          const saved = anchor;
+          const toolbarOnly = touch.matches && width === innerWidth && Math.abs(height - innerHeight) < height * .25;
+          width = innerWidth;
+          height = innerHeight;
+          if (!saved || toolbarOnly) return;
+          ScrollTrigger.refresh();
+          const panel = panels[saved.current];
+          const top = scrollY + stage.getBoundingClientRect().top + panel.start
+            + saved.fraction * (frame.offsetHeight + panel.extra);
+          window.scrollTo({ top, behavior: 'instant' });
+          previousY = scrollY;
+          renderStage();
+        });
+      };
+      window.addEventListener('resize', resize);
+      const observer = new ResizeObserver(measure);
+      observer.observe(frame);
+      panels.forEach(({ title, list }) => {
+        observer.observe(title);
+        observer.observe(list);
+      });
+      ScrollTrigger.addEventListener('refresh', measure);
+      measure();
       stopRecords = () => {
         cancelAnimationFrame(request);
         window.removeEventListener('scroll', schedule);
-        window.removeEventListener('resize', schedule);
+        cancelAnimationFrame(resizeFrame);
+        window.removeEventListener('resize', resize);
+        observer.disconnect();
+        ScrollTrigger.removeEventListener('refresh', measure);
+        frame.style.removeProperty('--rp-title-height');
+        frame.style.removeProperty('--rp-icon');
+        panels.forEach(({ title, list, rows }) => {
+          title.style.opacity = title.style.letterSpacing = '';
+          list.style.opacity = list.style.transform = '';
+          list.scrollTop = 0;
+          rows.forEach(row => { row.style.clipPath = ''; });
+        });
       };
     }
 
@@ -325,7 +386,7 @@
       stopRecords();
       window.removeEventListener('scroll', gateScroll);
       stage?.classList.remove('rp-records-stage');
-      stage?.style.removeProperty('--rp-record-count');
+      stage?.style.removeProperty('height');
       records.forEach(panel => {
         panel.style.removeProperty('opacity');
         panel.style.removeProperty('visibility');

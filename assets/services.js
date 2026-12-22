@@ -10,7 +10,7 @@
   const find = selector => page.querySelector(selector);
   const all = selector => page.querySelectorAll(selector);
   const motion = gsap.matchMedia();
-  const stagedViewport = '(min-width: 1000px) and (min-height: 650px) and (orientation: landscape) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
+  const stagedViewport = '(min-width: 1000px) and (min-height: 650px) and (orientation: landscape) and (prefers-reduced-motion: no-preference)';
 
   const touchMotion = {
     enabled: '(prefers-reduced-motion: no-preference)',
@@ -19,16 +19,6 @@
 
   motion.add(touchMotion, context => {
     if (!context.conditions.enabled || context.conditions.staged) return;
-
-    const hero = find('.service-hero');
-    const heroCopy = hero.querySelectorAll('[data-service-intro]');
-    gsap.from(heroCopy, {
-      y: 18, opacity: .65, duration: .55, stagger: .09, ease: 'power2.out',
-    });
-    gsap.to(find('.service-hero-photo img'), {
-      scale: 1.08, ease: 'none',
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
-    });
 
     all('.service-panel').forEach(panel => {
       const photo = panel.querySelector('.service-photo-inner img');
@@ -73,7 +63,7 @@
   const fromTop = { opacity: 0, y: -11, clipPath: 'inset(0 0 100% 0)' };
   const fromLeft = { opacity: 0, clipPath: 'inset(0 100% 0 0)' };
 
-  motion.add(stagedViewport, context => {
+  motion.add('(prefers-reduced-motion: no-preference)', context => {
     const hero = find('.service-hero');
     const copy = find('.service-hero-copy');
     const photo = find('.service-hero-photo img');
@@ -101,6 +91,7 @@
         }, '>-0.14')
         .from(action, { ...fromLeft, duration: .62 }, '>-0.12')
         .play();
+      if (window.scrollY > hero.offsetHeight) intro.progress(1);
     });
 
     // Start the opening only after the actual hero photo and fonts are ready.
@@ -120,7 +111,7 @@
 
     gsap.to(copy, {
       y: -85, opacity: 0, ease,
-      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 25%', scrub: .65 },
+      scrollTrigger: { trigger: hero, start: () => hero.offsetHeight > innerHeight ? 'bottom bottom' : 'top top', end: 'bottom 25%', scrub: .35 },
     });
 
     return () => {

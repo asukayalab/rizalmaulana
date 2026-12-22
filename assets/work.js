@@ -5,6 +5,17 @@
   const { gsap, ScrollTrigger } = window;
   if (gsap && ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
 
+  // Older project cards store a single plain label instead of a JSON array.
+  const labels = value => {
+    if (!value) return [];
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [String(parsed)];
+    } catch {
+      return [value];
+    }
+  };
+
   for (const section of work.querySelectorAll('[data-work-section]')) {
     const rows = [...section.querySelectorAll('[data-work-row]')];
     if (!rows.length) continue;
@@ -25,8 +36,8 @@
     const gridPanels = section.querySelector('.work-panels');
     const projectData = rows.map(row => ({
       ...row.dataset,
-      category: JSON.parse(row.dataset.category || '[]'),
-      scope: JSON.parse(row.dataset.scope || '[]'),
+      category: labels(row.dataset.category),
+      scope: labels(row.dataset.scope),
     }));
     const collator = new Intl.Collator('id', { numeric: true, sensitivity: 'base' });
     let page = 0;
@@ -209,10 +220,12 @@
             select(visible[step]);
           },
           onLeave: () => {
+            if (ScrollTrigger.isRefreshing || !rowDistance) return;
             popup?.close();
             if (filterPanel) setFiltersOpen(false);
           },
           onLeaveBack: () => {
+            if (ScrollTrigger.isRefreshing || !rowDistance) return;
             popup?.close();
             if (filterPanel) setFiltersOpen(false);
           },

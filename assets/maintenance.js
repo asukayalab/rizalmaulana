@@ -1,8 +1,10 @@
 (() => {
   const page = document.querySelector('.rm-page'), section = document.getElementById('coming-soon');
-  if (!page || !section || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!page || !section) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const animated = new Set();
   const one = s => page.querySelector(s), all = s => page.querySelectorAll(s);
-  const set = (el, transform, opacity) => { if (!el) return; el.style.transform = transform; if (opacity !== undefined) el.style.opacity = opacity; };
+  const set = (el, transform, opacity) => { if (!el) return; animated.add(el); el.style.transform = transform; if (opacity !== undefined) el.style.opacity = opacity; };
   const dots = all('.rm-dots-hero i'), dots2 = all('.rm-dots-second i');
   let y = window.scrollY, vy = 0, p = 0, vp = 0, raf;
   const loop = () => {
@@ -26,7 +28,20 @@
     set(dots2[0],`translate(${y*.05}px,${-y*.03}px)`); set(dots2[1],`translate(${-y*.07}px,${y*.02}px)`);
     raf = Math.abs(target-y)>.05 || Math.abs(vy)>.05 || Math.abs(progress-p)>.001 || Math.abs(vp)>.001 ? requestAnimationFrame(loop) : null;
   };
-  const schedule = () => { if (!raf) raf=requestAnimationFrame(loop); };
+  const schedule = () => { if (!reduced.matches && !raf) raf=requestAnimationFrame(loop); };
   window.addEventListener('scroll',schedule,{passive:true}); window.addEventListener('resize',schedule,{passive:true});
-  raf=requestAnimationFrame(loop); window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+  const stop = () => { cancelAnimationFrame(raf); raf = null; };
+  const sync = () => {
+    stop();
+    y = window.scrollY;
+    vy = vp = 0;
+    p = Math.min(1, Math.max(0, 1 - section.getBoundingClientRect().top / innerHeight));
+    if (reduced.matches) {
+      animated.forEach(el => { el.style.transform = ''; el.style.opacity = ''; });
+    } else schedule();
+  };
+  reduced.addEventListener('change', sync);
+  window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', sync);
+  sync();
 })();

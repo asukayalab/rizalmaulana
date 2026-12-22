@@ -470,8 +470,16 @@
   .work-books.has-scroll-stage .work-cover { max-height: 24svh; }
 }
 
-@media (max-width: 360px) {
-  .work-projects .work-label { padding-inline: .65em; }
-  .work-projects .work-pagination .work-arrow { width: 2rem; }
-  .work-projects .work-filter-toggle { margin-inline-end: .15em; padding-inline: .2em; font-size: .75rem; }
+@media (max-width: 420px) {
+  .work-projects .work-container { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .work-projects .work-label { justify-self: start; }
+  .work-projects .work-tools {
+    position: relative;
+    top: auto;
+    grid-row: 2;
+    justify-self: end;
+    margin-top: .5rem;
+  }
+  .work-projects .work-grid { margin-top: .5rem; }
+  .work-projects .work-filter-toggle { min-height: 44px; }
 }

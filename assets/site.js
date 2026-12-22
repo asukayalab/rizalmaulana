@@ -65,6 +65,7 @@
  let updateApproach = () => {};
  if (items.length) {
   const panel = approach.querySelector('.approach-pin');
+  const heading = panel.querySelector('.approach-heading');
   const pagination = approach.querySelector('.approach-pagination');
   const buttons = [...pagination.querySelectorAll('[data-step]')];
   let selected = -1;
@@ -95,24 +96,51 @@
   const syncMotion = () => {
    approach.classList.toggle('approach-ready', !motion.matches);
    pagination.hidden = motion.matches;
-   if (motion.matches) select(-1);
+   if (motion.matches) { select(-1); heading.style.transform = ''; }
    else syncPanelSize();
   };
   syncMotion();
   motion.addEventListener('change', syncMotion);
   if ('ResizeObserver' in window) new ResizeObserver(syncPanelSize).observe(panel);
   else window.addEventListener('resize', syncPanelSize);
+  let reading = null;
+  let width = innerWidth;
+  let height = innerHeight;
   updateApproach = () => {
-   if (motion.matches) return;
+   if (motion.matches) { reading = null; return; }
+   // Browser chrome changing height during a swipe must not pull the page back.
+   const resized = width !== innerWidth || Math.abs(height - innerHeight) > height * .25;
+   width = innerWidth;
+   height = innerHeight;
+   if (resized && reading !== null) {
+    syncPanelSize();
+    const { start, distance } = track();
+    window.scrollTo({ top: scrollY + start + reading * distance, behavior: 'instant' });
+   }
    const { start, distance } = track();
+   // If the full panel cannot fit below the menu, let the heading keep scrolling.
+   const clipped = parseFloat(getComputedStyle(panel).top) < (header?.getBoundingClientRect().bottom ?? 0);
+   heading.style.transform = clipped && start < 0 ? 'translateY(' + Math.max(-panel.offsetHeight, start) + 'px)' : '';
    const progress = Math.max(0, Math.min(.999, -start / distance));
+   reading = start <= 0 && -start < distance ? progress : null;
    select(Math.floor(progress * items.length));
   };
  }
- const hero = document.querySelector('.hero-content'); let pending = false;
+ const hero = document.querySelector('.hero-content');
+ const cover = document.querySelector('.hero-track + .profile-section');
+ if (hero && 'ResizeObserver' in window) {
+  // Let taller copy scroll into view before the next section covers it.
+  const section = hero.closest('.hero');
+  new ResizeObserver(() => section.style.setProperty('--hero-height', section.offsetHeight + 'px')).observe(section);
+ }
+ let pending = false;
  const update = () => {
   pending = false;
-  if (hero) { const p = Math.min(1, Math.max(0, scrollY / (innerHeight * .7))); hero.style.opacity = motion.matches || innerWidth <= 760 ? '' : String(1 - p); }
+  if (hero && cover) {
+   // Fade only as the following section actually covers the hero.
+   const progress = (innerHeight - cover.getBoundingClientRect().top) / (innerHeight * .7);
+   hero.style.opacity = motion.matches ? '' : String(1 - Math.min(1, Math.max(0, progress)));
+  }
   updateApproach();
  };
  const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(update); } };
