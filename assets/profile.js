@@ -3,6 +3,8 @@
   const { gsap, ScrollTrigger } = window;
   if (!root || !gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
+  const touch = matchMedia('(hover: none) and (pointer: coarse)');
+  if (touch.matches) ScrollTrigger.config({ ignoreMobileResize: true });
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const find = (selector) => root.querySelector(selector);
@@ -18,6 +20,8 @@
     const quote = find('.rp-quote');
     const timeline = find('.rp-timeline ol');
     const gates = [];
+    const screenHeight = () => opening.offsetHeight;
+    const revealOffset = touch.matches ? { opacity: 0, y: -9 } : { opacity: 0, y: -9, clipPath: 'inset(0 0 100% 0)' };
     const ease = 'sine.inOut';
 
     root.classList.add('rp-motion');
@@ -69,11 +73,11 @@
       clipPath: 'inset(0% 0% 0% 0%)', ease, scrollTrigger: portraitArrival,
     });
 
-    // A forward gate keeps a fast wheel, touch or keyboard jump from cutting off a reveal.
+    // Pointer devices can hold at a reveal. Touch scroll keeps its natural momentum.
     const hold = (element, animation, distance, options = {}) => {
       const trigger = ScrollTrigger.create({
         trigger: element, start: options.start || 'top top', end: distance,
-        pin: options.pin ?? true, invalidateOnRefresh: true,
+        pin: !touch.matches && (options.pin ?? true), invalidateOnRefresh: true,
         onEnter: () => {
           options.onEnter?.();
           animation.play();
@@ -110,7 +114,7 @@
       previousY = window.scrollY;
     };
     let previousY = window.scrollY;
-    window.addEventListener('scroll', gateScroll, { passive: true });
+    if (!touch.matches) window.addEventListener('scroll', gateScroll, { passive: true });
 
     const nameLines = all('[data-rp-intro]');
     const roleLines = all('[data-rp-role]');
@@ -121,7 +125,7 @@
     const identity = gsap.timeline({ paused: true, defaults: { ease } })
       .to(nameLines, { yPercent: 0, opacity: 1, duration: .62, stagger: .57 })
       .to(roleLines, { yPercent: 0, opacity: 1, letterSpacing: 0, duration: .45, stagger: .39 }, '+=.16');
-    const introHold = hold(intro, identity, () => '+=' + window.innerHeight * .42, {
+    const introHold = hold(intro, identity, () => '+=' + screenHeight() * .42, {
       lockAtStart: true,
       onEnter: () => {
         gsap.set(tagline, { visibility: 'hidden' });
@@ -137,7 +141,7 @@
       trigger: intro, start: () => introHold.end + 1, endTrigger: quote, end: 'top top',
       scrub: true, invalidateOnRefresh: true,
     };
-    const introTextExit = { ...transition, end: () => introHold.end + window.innerHeight * .75 };
+    const introTextExit = { ...transition, end: () => introHold.end + screenHeight() * .75 };
     gsap.to(copy, {
       opacity: 0,
       x: () => mobile.matches ? -intro.clientWidth * .72 : 0,
@@ -146,7 +150,7 @@
     });
     gsap.to(copy, {
       // On mobile, cancel the upward page travel during the horizontal text exit.
-      y: () => mobile.matches ? window.innerHeight * .75 - 1 : -window.innerHeight * .24,
+      y: () => mobile.matches ? screenHeight() * .75 - 1 : -screenHeight() * .24,
       ease: (progress) => mobile.matches ? progress : softenArrival(progress),
       scrollTrigger: introTextExit,
     });
@@ -156,7 +160,7 @@
       y: () => -(parseFloat(getComputedStyle(photo).top) || 0),
       // The supplied portrait has white space above the hair and below the hands.
       // Fit the subject's central 70% to the viewport, with the center on the right edge.
-      scale: () => window.innerHeight / (Math.max(1, photo.offsetHeight) * .70),
+      scale: () => screenHeight() / (Math.max(1, photo.offsetHeight) * .70),
       transformOrigin: '50% 50%', ease, scrollTrigger: transition,
     });
 
@@ -182,11 +186,14 @@
       }
       lines.push([attribution]);
       lines.forEach((line, index) => {
-        quoteReveal.fromTo(line, { opacity: 0, y: -9, clipPath: 'inset(0 0 100% 0)' },
-          { opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)', immediateRender: false }, index * .24);
+        quoteReveal.fromTo(line, revealOffset,
+          {
+            opacity: 1, y: 0, ...(!touch.matches ? { clipPath: 'inset(0)' } : {}),
+            clearProps: 'clipPath,transform', immediateRender: false,
+          }, index * .24);
       });
     };
-    hold(quote, quoteReveal, () => '+=' + window.innerHeight * .28, {
+    hold(quote, quoteReveal, () => '+=' + screenHeight() * .28, {
       lockAtStart: true,
       onEnter: prepareQuote,
     });
@@ -204,7 +211,7 @@
       }, 0);
       animation.from(stat.querySelector('dt'), { opacity: 0, y: -12, duration: .25 });
       if (index === statistics.length - 1) {
-        hold(stat, animation, () => '+=' + window.innerHeight * .3, { pin: false, start: 'top 82%' });
+        hold(stat, animation, () => '+=' + screenHeight() * .3, { pin: false, start: 'top 82%' });
       } else {
         ScrollTrigger.create({ trigger: stat, start: 'top 82%', once: true, onEnter: () => animation.play() });
       }
@@ -236,109 +243,94 @@
         },
       });
       if (node) reveal.fromTo(node, { '--rp-marker': 0 }, { '--rp-marker': 1, duration: .2 });
-      reveal.from(element, { opacity: 0, clipPath: 'inset(0 0 100% 0)', y: -12, duration: .5 }, 0);
+      reveal.from(element, { ...revealOffset, duration: .5, clearProps: 'clipPath,transform' }, 0);
     });
 
     const stage = find('.rp-records');
     const records = all('.rp-record');
-    const recordMotion = gsap.matchMedia();
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener('load', refresh, { once: true });
-    document.fonts?.ready.then(refresh);
+    let active = true;
+    let stopRecords = () => {};
+    document.fonts?.ready.then(() => {
+      if (active) ScrollTrigger.refresh();
+    });
 
-    if (stage) {
-      const revealRecord = (panel) => {
+    if (stage && records.length) {
+      const frame = stage.querySelector('.rp-record-frame');
+      stage.style.setProperty('--rp-record-count', records.length);
+      stage.classList.add('rp-records-stage');
+
+      const reveals = records.map((panel, index) => {
         const heading = panel.querySelector('h2');
-        const items = [...panel.querySelectorAll('li')];
-        const reveal = gsap.timeline({ paused: true, defaults: { ease } });
-        reveal.from(heading, { opacity: 0, y: -10, duration: .45, immediateRender: false });
-        reveal.from(items, {
-          opacity: 0, x: -12, duration: .38,
-          stagger: { amount: .55 }, immediateRender: false,
-        }, '-=.15');
+        const rows = panel.querySelectorAll('li');
+        const reveal = gsap.timeline({ paused: true, defaults: { ease, immediateRender: false } });
+        reveal.from(heading, {
+          opacity: .25, y: index === 0 ? 0 : -10,
+          ...(index === 0 ? { letterSpacing: '-.045em' } : {}), duration: .58,
+          clearProps: 'transform,letterSpacing',
+        });
+        reveal.from(rows, {
+          opacity: 0, x: -10, ...(!touch.matches ? { clipPath: 'inset(0 100% 0 0)' } : {}),
+          duration: .42, stagger: { amount: .72 }, clearProps: 'transform,clipPath',
+        }, '-=.14');
         return reveal;
+      });
+      const clamp = gsap.utils.clamp(0, 1);
+      let lastProgress = -1;
+      const renderStage = () => {
+        const top = stage.getBoundingClientRect().top;
+        const distance = Math.max(1, stage.offsetHeight - frame.offsetHeight);
+        const fraction = clamp(-top / distance);
+        const progress = fraction * records.length;
+        if (top < screenHeight() * .75 && top > 0 && reveals[0].progress() === 0) reveals[0].play();
+        if (progress === lastProgress) return;
+        lastProgress = progress;
+        const current = Math.min(records.length - 1, Math.floor(progress));
+        const fade = current < records.length - 1 ? softenArrival(clamp((progress - current - .68) / .32)) : 0;
+        const readable = current + Number(fade >= .5);
+
+        records.forEach((panel, index) => {
+          const opacity = index === current ? 1 - fade : index === current + 1 ? fade : 0;
+          const reveal = reveals[index];
+          if (index < current || (opacity > 0 && fraction === 1)) {
+            if (reveal.progress() < 1) reveal.progress(1).pause();
+          } else if (opacity > 0 && progress > 0 && reveal.progress() === 0) {
+            reveal.play();
+          }
+
+          panel.style.opacity = opacity;
+          panel.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+          panel.inert = index !== readable;
+        });
       };
-
-      recordMotion.add('(max-width: 760px), (hover: none) and (pointer: coarse)', () => {
-        records.forEach((panel) => {
-          const reveal = revealRecord(panel);
-          ScrollTrigger.create({
-            trigger: panel,
-            start: 'top 86%',
-            end: 'bottom top',
-            once: true,
-            onEnter: (trigger) => {
-              if (trigger.progress < 1) reveal.play();
-            },
-          });
+      let request = 0;
+      const schedule = () => {
+        if (request) return;
+        request = requestAnimationFrame(() => {
+          request = 0;
+          renderStage();
         });
-      });
-
-      recordMotion.add('(width > 760px) and (hover: hover) and (pointer: fine)', () => {
-        stage.classList.add('rp-records-stage');
-        const reveals = records.map(revealRecord);
-        const crossfadeStart = .62;
-        const clamp = gsap.utils.clamp(0, 1);
-        let lastProgress = -1;
-        const renderStage = (trigger) => {
-          const progress = trigger.progress * records.length;
-          if (progress === lastProgress) return;
-          lastProgress = progress;
-
-          const current = Math.min(records.length - 1, Math.floor(progress));
-          const fade = current < records.length - 1
-            ? softenArrival(clamp((progress - current - crossfadeStart) / (1 - crossfadeStart)))
-            : 0;
-
-          records.forEach((panel, index) => {
-            const opacity = index === current ? 1 - fade : index === current + 1 ? fade : 0;
-            const reveal = reveals[index];
-            if (index < current || (opacity > 0 && trigger.progress === 1)) {
-              if (reveal.progress() < 1) reveal.progress(1).pause();
-            } else if (opacity > 0 && progress > 0 && reveal.progress() === 0) {
-              reveal.play();
-            }
-
-            panel.style.opacity = opacity;
-            panel.style.visibility = opacity > 0 ? 'visible' : 'hidden';
-            panel.style.pointerEvents = index === current && fade < .5
-              || index === current + 1 && fade >= .5 ? 'auto' : 'none';
-          });
-        };
-
-        const pin = ScrollTrigger.create({
-          trigger: stage,
-          start: 'top top',
-          end: () => '+=' + stage.offsetHeight * records.length,
-          pin: true,
-          invalidateOnRefresh: true,
-          onUpdate: renderStage,
-          onRefresh: renderStage,
-        });
-        renderStage(pin);
-        ScrollTrigger.create({
-          trigger: stage,
-          start: 'top 80%',
-          once: true,
-          onEnter: () => {
-            if (reveals[0].progress() === 0) reveals[0].play();
-          },
-        });
-        return () => {
-          stage.classList.remove('rp-records-stage');
-          records.forEach((panel) => {
-            panel.style.removeProperty('opacity');
-            panel.style.removeProperty('visibility');
-            panel.style.removeProperty('pointer-events');
-          });
-        };
-      });
+      };
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('resize', schedule, { passive: true });
+      renderStage();
+      stopRecords = () => {
+        cancelAnimationFrame(request);
+        window.removeEventListener('scroll', schedule);
+        window.removeEventListener('resize', schedule);
+      };
     }
 
     return () => {
-      recordMotion.revert();
+      active = false;
+      stopRecords();
       window.removeEventListener('scroll', gateScroll);
-      window.removeEventListener('load', refresh);
+      stage?.classList.remove('rp-records-stage');
+      stage?.style.removeProperty('--rp-record-count');
+      records.forEach(panel => {
+        panel.style.removeProperty('opacity');
+        panel.style.removeProperty('visibility');
+        panel.inert = false;
+      });
       all('[data-rp-count]').forEach((number) => { number.textContent = number.dataset.rpCount; });
       root.classList.remove('rp-motion');
     };

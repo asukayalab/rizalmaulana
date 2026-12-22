@@ -87,12 +87,14 @@ $alt = $field('portrait_alt') ?: implode(' ', $lines('name'));
   </div>
   <?php if ($records): ?>
   <div class="rp-records">
-    <?php foreach ($records as $key => $items): ?>
-      <section class="rp-record">
-        <h2><span><?php echo esc_html($field($key . '_title')); ?></span></h2>
-        <ul><?php foreach ($items as $line): ?><li><?php echo esc_html($line); ?></li><?php endforeach; ?></ul>
-      </section>
-    <?php endforeach; ?>
+    <div class="rp-record-frame">
+      <?php foreach ($records as $key => $items): ?>
+        <section class="rp-record">
+          <h2><span><?php echo esc_html($field($key . '_title')); ?></span></h2>
+          <ul><?php foreach ($items as $line): ?><li><?php echo esc_html($line); ?></li><?php endforeach; ?></ul>
+        </section>
+      <?php endforeach; ?>
+    </div>
   </div>
   <?php endif; ?>
 </main>

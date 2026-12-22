@@ -113,11 +113,12 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--portrait-width);
   }
+  .contact-opening { display: contents; }
   .contact-intro {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    min-height: calc(var(--portrait-width) * 484 / 409);
+    min-height: max(calc(var(--portrait-width) * 484 / 409), calc(var(--rizal-viewport-height) - var(--rizal-header-clearance)));
   }
   .contact-form { width: min(100% - var(--contact-gutter) - 24px, clamp(326px, 28.3vw, 470px)); }
   .contact-portrait-track {
@@ -138,6 +139,12 @@
 
 @media (max-width: 760px) {
   .contact-page { --contact-gutter: var(--gutter); }
+  .contact-opening {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(var(--rizal-viewport-height) - var(--rizal-header-clearance));
+  }
   .contact-intro { padding-block: 12px 0; }
   .contact-portrait { width: min(76vw, 360px); margin: 24px 0 0 auto; }
   .contact-direct dl { column-gap: .75em; }

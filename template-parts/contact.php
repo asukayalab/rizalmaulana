@@ -10,17 +10,19 @@ $whatsapp_number = trim((string) wp_parse_url($whatsapp_url, PHP_URL_PATH), '/')
 $whatsapp_label = ctype_digit($whatsapp_number) ? '+' . $whatsapp_number : 'Chat WhatsApp';
 ?>
 <main id="main" class="contact-page">
-  <section class="contact-intro" aria-labelledby="contact-title">
-    <p class="contact-label">Kontak</p>
-    <h1 id="contact-title"><span>Mari Mulai</span> <span>Percakapan.</span></h1>
-    <p class="contact-description">
-      <span>Sedang merencanakan bangunan, membutuhkan kajian struktur, atau ingin membahas kolaborasi?</span>
-      <span>Ceritakan kebutuhan Anda. Kami akan meninjau informasi awal dan menghubungi Anda untuk membahas langkah berikutnya.</span>
-    </p>
-  </section>
-  <div class="contact-portrait-track">
-    <div class="contact-portrait">
-      <img src="<?php echo esc_url($portrait); ?>" width="1122" height="1402" alt="Rizal Maulana" fetchpriority="high">
+  <div class="contact-opening">
+    <section class="contact-intro" aria-labelledby="contact-title">
+      <p class="contact-label">Kontak</p>
+      <h1 id="contact-title"><span>Mari Mulai</span> <span>Percakapan.</span></h1>
+      <p class="contact-description">
+        <span>Sedang merencanakan bangunan, membutuhkan kajian struktur, atau ingin membahas kolaborasi?</span>
+        <span>Ceritakan kebutuhan Anda. Kami akan meninjau informasi awal dan menghubungi Anda untuk membahas langkah berikutnya.</span>
+      </p>
+    </section>
+    <div class="contact-portrait-track">
+      <div class="contact-portrait">
+        <img src="<?php echo esc_url($portrait); ?>" width="1122" height="1402" alt="Rizal Maulana" fetchpriority="high">
+      </div>
     </div>
   </div>
 

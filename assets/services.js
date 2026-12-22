@@ -12,6 +12,44 @@
   const motion = gsap.matchMedia();
   const stagedViewport = '(min-width: 1000px) and (min-height: 650px) and (orientation: landscape) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
+  const touchMotion = {
+    enabled: '(prefers-reduced-motion: no-preference)',
+    staged: stagedViewport,
+  };
+
+  motion.add(touchMotion, context => {
+    if (!context.conditions.enabled || context.conditions.staged) return;
+
+    const hero = find('.service-hero');
+    const heroCopy = hero.querySelectorAll('[data-service-intro]');
+    gsap.from(heroCopy, {
+      y: 18, opacity: .65, duration: .55, stagger: .09, ease: 'power2.out',
+    });
+    gsap.to(find('.service-hero-photo img'), {
+      scale: 1.08, ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+    });
+
+    all('.service-panel').forEach(panel => {
+      const photo = panel.querySelector('.service-photo-inner img');
+      const copy = panel.querySelector('[data-service-reveal]');
+      const description = panel.querySelector('.service-description');
+      const slide = panel.matches('.service-ded') ? 24 : panel.matches('.service-permits') ? -24 : 0;
+      gsap.from(copy, {
+        x: slide, y: 14, opacity: .72, duration: .55, ease: 'power2.out', immediateRender: false,
+        scrollTrigger: { trigger: copy, start: 'top 88%', once: true },
+      });
+      gsap.from(description, {
+        y: 10, opacity: .8, duration: .5, ease: 'power2.out', immediateRender: false,
+        scrollTrigger: { trigger: description, start: 'top 90%', once: true },
+      });
+      gsap.fromTo(photo, { scale: 1.06, xPercent: slide / -12 }, {
+        scale: 1.16, xPercent: 0, ease: 'none',
+        scrollTrigger: { trigger: panel, start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    });
+  });
+
   function split(element, pattern, className) {
     const original = element.textContent;
     const parts = original.split(pattern);

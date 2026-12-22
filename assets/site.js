@@ -1,7 +1,6 @@
 (() => {
  'use strict';
  const motion = matchMedia('(prefers-reduced-motion: reduce)');
- const pinnedApproach = matchMedia('(min-width: 1000px) and (min-height: 651px) and (prefers-reduced-motion: no-preference)');
  const header = document.querySelector('[data-menu]');
  if (header) {
   const toggle = header.querySelector('.menu-toggle'), panel = header.querySelector('nav');
@@ -65,47 +64,49 @@
  const items = approach ? [...approach.querySelectorAll('.approach-item')] : [];
  let updateApproach = () => {};
  if (items.length) {
+  const panel = approach.querySelector('.approach-pin');
   const pagination = approach.querySelector('.approach-pagination');
   const buttons = [...pagination.querySelectorAll('[data-step]')];
-  const headerBar = header?.querySelector('.header-bar');
   let selected = -1;
-  let pinned;
-  const setStep = next => {
-   if (next === selected && pinned === pinnedApproach.matches) return;
-   selected = next;
-   pinned = pinnedApproach.matches;
-   approach.classList.toggle('approach-ready', pinned);
-   approach.classList.toggle('approach-flow', !pinned);
-   items.forEach((item, i) => {
-    const active = i === next;
-    item.classList.toggle('is-active', active);
-    item.inert = pinned && !active;
-    if (pinned) item.setAttribute('aria-hidden', String(!active));
-    else item.removeAttribute('aria-hidden');
-   });
-   buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === next)));
+  const track = () => {
+   const top = parseFloat(getComputedStyle(panel).top) || 0;
+   return {
+    start: approach.getBoundingClientRect().top - top,
+    distance: Math.max(1, approach.offsetHeight - panel.offsetHeight),
+   };
   };
-  pagination.hidden = false;
-  buttons.forEach((button, i) => button.addEventListener('click', () => {
-   if (pinnedApproach.matches) {
-    const track = approach.offsetHeight - innerHeight;
-    window.scrollTo({ top: scrollY + approach.getBoundingClientRect().top + (i + .25) / items.length * track, behavior: 'instant' });
-   } else {
-    items[i].scrollIntoView({ block: 'start', behavior: motion.matches ? 'instant' : 'smooth' });
-   }
+  const select = next => {
+   if (next === selected) return;
+   selected = next;
+   items.forEach((item, index) => {
+    item.classList.toggle('is-active', index === next);
+    item.inert = next !== -1 && index !== next;
+   });
+   buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === next)));
+  };
+  buttons.forEach((button, index) => button.addEventListener('click', () => {
+   const { start, distance } = track();
+   window.scrollTo({
+    top: scrollY + start + (index + .3) * distance / items.length,
+    behavior: 'instant',
+   });
   }));
+  const syncPanelSize = () => approach.style.setProperty('--approach-panel-height', panel.offsetHeight + 'px');
+  const syncMotion = () => {
+   approach.classList.toggle('approach-ready', !motion.matches);
+   pagination.hidden = motion.matches;
+   if (motion.matches) select(-1);
+   else syncPanelSize();
+  };
+  syncMotion();
+  motion.addEventListener('change', syncMotion);
+  if ('ResizeObserver' in window) new ResizeObserver(syncPanelSize).observe(panel);
+  else window.addEventListener('resize', syncPanelSize);
   updateApproach = () => {
-   if (pinnedApproach.matches) {
-    if (!pinned) setStep(0);
-    const track = Math.max(1, approach.offsetHeight - innerHeight);
-    const progress = Math.max(0, Math.min(.999, -approach.getBoundingClientRect().top / track));
-    setStep(Math.floor(progress * items.length));
-    return;
-   }
-   if (pinned !== false) setStep(0);
-   const readingLine = headerBar?.getBoundingClientRect().bottom ?? 0;
-   const next = items.findLastIndex(item => item.getBoundingClientRect().top <= readingLine + 28);
-   setStep(Math.max(0, next));
+   if (motion.matches) return;
+   const { start, distance } = track();
+   const progress = Math.max(0, Math.min(.999, -start / distance));
+   select(Math.floor(progress * items.length));
   };
  }
  const hero = document.querySelector('.hero-content'); let pending = false;
@@ -116,5 +117,5 @@
  };
  const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(update); } };
  window.addEventListener('scroll', schedule, { passive: true }); window.addEventListener('resize', schedule, { passive: true });
- motion.addEventListener('change', () => { revealElements.forEach(el => el.classList.add('is-visible')); schedule(); }); pinnedApproach.addEventListener('change', schedule); update();
+ motion.addEventListener('change', () => { revealElements.forEach(el => el.classList.add('is-visible')); schedule(); }); update();
 })();
