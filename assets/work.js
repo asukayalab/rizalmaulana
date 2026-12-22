@@ -25,6 +25,7 @@
     const gridPanels = section.querySelector('.work-panels');
     const projectData = rows.map(row => ({
       ...row.dataset,
+      category: JSON.parse(row.dataset.category || '[]'),
       scope: JSON.parse(row.dataset.scope || '[]'),
     }));
     const collator = new Intl.Collator('id', { numeric: true, sensitivity: 'base' });
@@ -148,7 +149,7 @@
         const [{ value: sort }, ...criteria] = controls;
         results = projectData.flatMap((data, index) => {
           const matches = criteria.every(({ name, value }) => (
-            !value || (name === 'scope' ? data.scope.includes(value) : data[name] === value)
+            !value || (Array.isArray(data[name]) ? data[name].includes(value) : data[name] === value)
           ));
           return matches ? [index] : [];
         });

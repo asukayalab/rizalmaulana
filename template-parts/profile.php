@@ -12,9 +12,26 @@ $field = static function (string $name) use ($defaults): string {
     return $value === sanitize_text_field($default) ? $default : $value;
 };
 $lines = static fn (string $name): array => array_values(array_filter(array_map('trim', preg_split('/\R/u', $field($name))), 'strlen'));
+$publication_keys = [
+    'fwf_rm_book' => 'books',
+    'fwf_rm_journal' => 'publications',
+];
+$publication_titles = array_fill_keys(array_values($publication_keys), []);
+foreach (get_posts([
+    'post_type' => array_keys($publication_keys),
+    'post_status' => 'publish',
+    'has_password' => false,
+    'numberposts' => -1,
+    'orderby' => ['menu_order' => 'ASC', 'date' => 'DESC', 'ID' => 'DESC'],
+]) as $publication) {
+    $title = trim(get_the_title($publication));
+    if ($title !== '') {
+        $publication_titles[$publication_keys[$publication->post_type]][] = $title;
+    }
+}
 $records = [];
 foreach (['certificates', 'books', 'publications', 'associations'] as $key) {
-    $items = $lines($key);
+    $items = array_values(array_unique(array_merge($publication_titles[$key] ?? [], $lines($key))));
     if ($items) {
         $records[$key] = $items;
     }

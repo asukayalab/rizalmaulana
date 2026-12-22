@@ -11,7 +11,7 @@
 .work-intro {
   display: grid;
   place-items: center;
-  min-height: max(34rem, 57.5vw);
+  min-height: var(--rizal-viewport-height);
   padding: 5rem 1rem;
   text-align: center;
 }
@@ -19,7 +19,6 @@
 .work-page.has-intro-motion .work-intro {
   position: sticky;
   top: 0;
-  min-height: max(100svh, 57.5vw);
 }
 
 .work-intro h1 {
@@ -256,7 +255,6 @@
 
 @media (max-width: 680px) {
   .work-page { --work-gutter: 6%; }
-  .work-intro { min-height: 76svh; }
   .work-grid, .work-books .work-grid { grid-template-columns: minmax(0, 1fr); }
   .work-portrait { display: none; }
   .work-arrow { width: 2.75rem; height: 2.75rem; }
@@ -268,20 +266,20 @@
 
 .work-section.has-scroll-stage {
   --work-stage-top: calc(var(--rizal-header-top) + var(--rizal-header-height) + .85rem);
-  min-height: 100svh;
+  min-height: var(--rizal-viewport-height);
   padding-block: var(--work-stage-top) 1.25rem;
 }
 
 .work-projects.has-scroll-stage .work-list {
-  --work-row-height: clamp(2rem, calc((100svh - var(--work-stage-top) - 6rem) / 10), 4.8rem);
+  --work-row-height: clamp(2rem, calc((var(--rizal-viewport-height) - var(--work-stage-top) - 6rem) / 10), 4.8rem);
 }
 
 .work-section.has-scroll-stage:not(.work-projects) .work-list {
-  --work-row-height: clamp(2.3rem, calc((100svh - var(--work-stage-top) - 9rem) / 5), 6.5rem);
+  --work-row-height: clamp(2.3rem, calc((var(--rizal-viewport-height) - var(--work-stage-top) - 9rem) / 5), 6.5rem);
 }
 
 .has-scroll-stage:not(.work-projects) .work-panel {
-  max-height: max(12rem, calc(100svh - var(--work-stage-top) - 9rem));
+  max-height: max(12rem, calc(var(--rizal-viewport-height) - var(--work-stage-top) - 9rem));
   overflow: auto;
 }
 
@@ -344,7 +342,7 @@
   inset-block-start: max(0px, calc(var(--work-detail-offset, 0px) + var(--rizal-header-top) + var(--rizal-header-height) + .5rem));
   inset-inline-start: 2.5%;
   width: 42%;
-  height: max(21rem, calc(100svh - var(--rizal-header-top) - var(--rizal-header-height) - 1.75rem));
+  height: max(21rem, calc(var(--rizal-viewport-height) - var(--rizal-header-top) - var(--rizal-header-height) - 1.75rem));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: clamp(2.5rem, 3.6vw, 4rem) 5.1%;
@@ -438,7 +436,7 @@
   }
 
   .work-projects.has-scroll-stage .work-list {
-    --work-row-height: clamp(2.1rem, calc((100svh - var(--work-stage-top) - 5.5rem) / 10), 4rem);
+    --work-row-height: clamp(2.1rem, calc((var(--rizal-viewport-height) - var(--work-stage-top) - 5.5rem) / 10), 4rem);
   }
 
   .work-projects .work-choice {
@@ -458,7 +456,7 @@
   }
 
   .work-section.has-scroll-stage:not(.work-projects) .work-list {
-    --work-row-height: clamp(2.5rem, calc((100svh - var(--work-stage-top) - 15rem) / 5), 5rem);
+    --work-row-height: clamp(2.5rem, calc((var(--rizal-viewport-height) - var(--work-stage-top) - 15rem) / 5), 5rem);
   }
 
   .has-scroll-stage:not(.work-projects) .work-choice {
@@ -467,7 +465,7 @@
   }
   .work-books.has-scroll-stage .work-panel {
     grid-template-columns: minmax(0, 1fr);
-    max-height: max(12rem, calc(100svh - var(--work-stage-top) - 12rem));
+    max-height: max(12rem, calc(var(--rizal-viewport-height) - var(--work-stage-top) - 12rem));
   }
   .work-books.has-scroll-stage .work-cover { max-height: 24svh; }
 }

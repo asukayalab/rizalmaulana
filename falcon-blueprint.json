@@ -1338,6 +1338,27 @@
         "slug": "artikel-edukasi",
         "model": "post"
       }
+    },
+    "taxonomies": {
+      "fwf_rm_project_cat": {
+        "label": "Kategori Proyek Rizal",
+        "active": true,
+        "slug": "kategori-proyek-rizal",
+        "model": "category",
+        "types": [
+          "fwf_rm_project"
+        ]
+      },
+      "fwf_rm_publication_cat": {
+        "label": "Kategori Publikasi",
+        "active": true,
+        "slug": "kategori-publikasi",
+        "model": "category",
+        "types": [
+          "fwf_rm_book",
+          "fwf_rm_journal"
+        ]
+      }
     }
   },
   "instructions": [
@@ -1350,5 +1371,37 @@
     "Foto bawaan hanya referensi desain sementara. Pilih gambar Media Library sebelum peluncuran. Blueprint tidak mengimpor media.",
     "Tautan navigasi mengikuti menu WordPress atau role Page published aktual. Role draft tidak membuat tautan publik.",
     "Aktivasi theme, pengisian konten, menu, homepage, SEO dan publikasi tetap tindakan manusia. Tidak ada migrasi data otomatis dari trialrizal."
+  ],
+  "terms": [
+    {
+      "taxonomy": "fwf_rm_project_cat",
+      "name": "Rumah Tinggal",
+      "slug": "rumah-tinggal"
+    },
+    {
+      "taxonomy": "fwf_rm_project_cat",
+      "name": "Bangunan Kesehatan",
+      "slug": "bangunan-kesehatan"
+    },
+    {
+      "taxonomy": "fwf_rm_project_cat",
+      "name": "Bangunan Pendidikan",
+      "slug": "bangunan-pendidikan"
+    },
+    {
+      "taxonomy": "fwf_rm_project_cat",
+      "name": "Hotel / Resort / Villa",
+      "slug": "hotel-resort-villa"
+    },
+    {
+      "taxonomy": "fwf_rm_project_cat",
+      "name": "Bangunan Olah Raga",
+      "slug": "bangunan-olah-raga"
+    },
+    {
+      "taxonomy": "fwf_rm_project_cat",
+      "name": "Bangunan Komersial",
+      "slug": "bangunan-komersial"
+    }
   ]
 }

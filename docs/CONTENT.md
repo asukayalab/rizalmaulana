@@ -28,7 +28,7 @@ Hubungkan role **Profil** ke halaman Profil yang sudah ada saat Review/Apply blu
 |---|---|---|
 | Profil — Identitas dan kutipan | Tagline, nama, foto, teks alternatif, peran, kutipan, atribusi | Nama dan peran memakai Enter per baris. Foto kosong memakai potret PNG transparan bawaan. |
 | Profil — Pencapaian dan lini masa | Pencapaian, judul lini masa, entri pendidikan dan karier | Satu entri per baris. Contoh pencapaian `10+ | Tahun Berkarya`. Contoh lini masa `2008–2011 | Sarjana Teknik – S1 | Universitas Islam Indonesia`. Institusi opsional. |
-| Profil — Sertifikasi, karya, dan asosiasi | Judul dan daftar Sertifikasi Kompetensi, Karya Buku, Karya Ilmiah / Tulis, dan Asosiasi Profesi | Satu item per baris. Untuk mengubah urutan, pindahkan baris di field masing-masing. |
+| Profil — Sertifikasi, karya, dan asosiasi | Judul keempat bagian serta daftar manual | Isi Sertifikasi Kompetensi dan Asosiasi Profesi satu item per baris. Karya Buku dan Karya Ilmiah / Tulis mengambil judul publik dari menu Buku dan Jurnal, lalu menampilkan entri manual tambahan. |
 
 Falcon WF alpha.24 memakai textarea dengan batas bawaan 2.000 byte per field. Jika editor menampilkan default multibaris dalam satu baris, masukkan kembali pemisah baris dengan Enter saat mengeditnya. Empat daftar Profil kosong secara bawaan. Entri contoh hanya dipakai saat preview lokal.
 
@@ -61,7 +61,7 @@ Enam label outline dari PDF dikembalikan: STRUCTURAL ENGINEER, RIZAL MAULANA ENG
 
 ## Karya
 
-Di WordPress, buka **Proyek Rizal → Tambah Baru** untuk membuat entri proyek. Judul pos menjadi nama proyek. Di grup **Detail proyek**, isi kategori, periode, lokasi, lingkup kerja satu per baris, foto utama, dan sampai tiga foto tambahan dari Pustaka Media. Portofolio mengambil proyek yang sudah dipublikasikan dan membentuk pilihan filter dari data yang tersedia. Pakai ejaan yang sama untuk kategori, lokasi, periode, dan lingkup yang ingin dikelompokkan.
+Di WordPress, buka **Proyek Rizal → Tambah Baru** untuk membuat entri proyek. Judul pos menjadi nama proyek. Pilih kategori dari panel **Kategori Proyek Rizal**. Di grup **Detail proyek**, isi periode, lokasi, lingkup kerja satu per baris, foto utama, dan sampai tiga foto tambahan dari Pustaka Media. Untuk proyek lama tanpa kategori dari panel, filter masih membaca field teks **Kategori proyek**. Portofolio mengambil proyek yang sudah dipublikasikan dan membentuk pilihan filter dari data yang tersedia. Pakai ejaan yang sama untuk kategori, lokasi, periode, dan lingkup yang ingin dikelompokkan.
 
 Pada halaman **Karya**, pilih template **Karya Rizal**. Grup **Karya — Isi halaman** menyimpan kalimat pembuka dan daftar publikasi lama. Untuk entri baru gunakan menu berikut, setelah jenis konten dan grup field baru diterapkan di Falcon.
 

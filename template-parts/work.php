@@ -23,7 +23,12 @@ foreach (get_posts([
         }
     }
 
-    $category = text('rp_type', '', $id);
+    $categories = wp_get_post_terms($id, 'fwf_rm_project_cat', ['fields' => 'names']);
+    if (is_wp_error($categories) || !$categories) {
+        $legacy_category = text('rp_type', '', $id);
+        $categories = $legacy_category === '' ? [] : [$legacy_category];
+    }
+    $category = implode(', ', $categories);
     $period = text('rp_period', '', $id);
     $location = text('rp_location', '', $id);
     $scope = array_values(array_unique(array_filter(array_map('trim', preg_split('/\R/', text('rp_scope', '', $id))))));
@@ -32,7 +37,7 @@ foreach (get_posts([
         'meta' => implode(' / ', array_filter([$category, $period])),
         'image' => $cover ? wp_get_attachment_image_url($cover, 'medium_large') : ($photos[0]['url'] ?? ''),
         'url' => get_permalink($id),
-        'category' => $category,
+        'category' => $categories,
         'period' => $period,
         'location' => $location,
         'scope' => $scope,
@@ -117,7 +122,7 @@ foreach (array_slice(array_keys($filters), 1) as $field) {
                                 <?php $panel_id = 'work-' . $key . '-' . $index; ?>
                                 <li class="work-row<?php echo $index === 0 ? ' is-active' : ''; ?>" data-work-row<?php if ($is_project): ?>
                                     data-title="<?php echo esc_attr($item['title']); ?>"
-                                    data-category="<?php echo esc_attr($item['category']); ?>"
+                                    data-category="<?php echo esc_attr(wp_json_encode($item['category'])); ?>"
                                     data-location="<?php echo esc_attr($item['location']); ?>"
                                     data-period="<?php echo esc_attr($item['period']); ?>"
                                     data-scope="<?php echo esc_attr(json_encode($item['scope'], JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE)); ?>"
@@ -229,7 +234,8 @@ foreach (array_slice(array_keys($filters), 1) as $field) {
                         <h3 data-work-detail-title><?php echo esc_html($item['title']); ?></h3>
                         <div class="work-detail-meta">
                             <div>
-                                <?php foreach (['category' => 'Kategori', 'period' => 'Periode', 'location' => 'Lokasi'] as $field => $caption): ?>
+                                <?php if ($item['category']): ?><p><?php echo esc_html('Kategori: ' . implode(', ', $item['category'])); ?></p><?php endif; ?>
+                                <?php foreach (['period' => 'Periode', 'location' => 'Lokasi'] as $field => $caption): ?>
                                     <?php if ($item[$field] !== ''): ?><p><?php echo esc_html($caption . ': ' . $item[$field]); ?></p><?php endif; ?>
                                 <?php endforeach; ?>
                             </div>

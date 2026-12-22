@@ -10,7 +10,7 @@
   const find = selector => page.querySelector(selector);
   const all = selector => page.querySelectorAll(selector);
   const motion = gsap.matchMedia();
-  const reduced = '(prefers-reduced-motion: no-preference)';
+  const stagedViewport = '(min-width: 1000px) and (min-height: 650px) and (orientation: landscape) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
   function split(element, pattern, className) {
     const original = element.textContent;
@@ -35,7 +35,7 @@
   const fromTop = { opacity: 0, y: -11, clipPath: 'inset(0 0 100% 0)' };
   const fromLeft = { opacity: 0, clipPath: 'inset(0 100% 0 0)' };
 
-  motion.add(reduced, context => {
+  motion.add(stagedViewport, context => {
     const hero = find('.service-hero');
     const copy = find('.service-hero-copy');
     const photo = find('.service-hero-photo img');
@@ -92,39 +92,30 @@
     };
   });
 
-  motion.add({
-    enabled: reduced,
-    wide: '(min-width: 761px) and (min-height: 650px)',
-  }, context => {
-    if (!context.conditions.enabled) return;
+  motion.add(stagedViewport, () => {
     const track = find('.service-analysis-track');
     const section = find('.service-analysis');
     const photo = section.querySelector('.service-photo');
     const heading = split(section.querySelector('h2'), /(\s+)/, 'service-motion-word');
     const paragraph = split(section.querySelector('.service-description'), /(\s+)/, 'service-motion-word');
-    const staged = context.conditions.wide;
-    track.classList.toggle('is-scroll-staged', staged);
+    track.classList.add('is-scroll-staged');
     gsap.set([...heading.spans, ...paragraph.spans], { opacity: 0 });
 
-    const animation = gsap.timeline({ defaults: { ease }, scrollTrigger: staged ? {
-      trigger: track, start: 'top top',
-      end: () => '+=' + section.offsetHeight * 1.2,
-      scrub: true,
-    } : {
-      trigger: section, start: 'top 78%', once: true,
-    } });
-
-    if (staged) {
-      animation.fromTo(photo, { '--analysis-center': 1 }, { '--analysis-center': 0, duration: 1 }, .34);
-    }
-
-    const revealAt = staged ? .84 : 0;
+    const animation = gsap.timeline({
+      defaults: { ease },
+      scrollTrigger: {
+        trigger: track, start: 'top top',
+        end: () => '+=' + section.offsetHeight * 1.2,
+        scrub: true,
+      },
+    });
     const paragraphRows = lineOffsets(paragraph.spans);
     animation
+      .fromTo(photo, { '--analysis-center': 1 }, { '--analysis-center': 0, duration: 1 }, .34)
       .fromTo(heading.spans, { opacity: 0, y: 22, rotate: 5 }, {
         opacity: 1, y: 0, rotate: 0,
         duration: .24, stagger: .043,
-      }, revealAt)
+      }, .84)
       .fromTo(paragraph.spans, fromTop, {
         opacity: 1, y: 0, clipPath: 'inset(0 0 0% 0)',
         duration: .2, stagger: index => paragraphRows[index] * .027,
@@ -139,7 +130,7 @@
       paragraph.restore();
     };
   });
-  motion.add(reduced, () => {
+  motion.add(stagedViewport, () => {
     const track = find('.service-assessment-track');
     const panel = find('.service-assessment');
     const photo = panel.querySelector('.service-photo');

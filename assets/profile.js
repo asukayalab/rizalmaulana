@@ -227,7 +227,7 @@
         scrub: true,
       },
     });
-    const timelineReveals = all('[data-rp-reveal]').map((element) => {
+    all('[data-rp-reveal]').forEach((element) => {
       const node = element.closest('li');
       const reveal = gsap.timeline({
         defaults: { ease },
@@ -237,161 +237,110 @@
       });
       if (node) reveal.fromTo(node, { '--rp-marker': 0 }, { '--rp-marker': 1, duration: .2 });
       reveal.from(element, { opacity: 0, clipPath: 'inset(0 0 100% 0)', y: -12, duration: .5 }, 0);
-      return reveal;
-    });
-
-    const timelineCover = gsap.matchMedia();
-    timelineCover.add('(max-width: 760px)', () => {
-      const panel = find('.rp-timeline');
-      const timelinePin = ScrollTrigger.create({
-        trigger: panel,
-        start: 'bottom bottom',
-        end: () => '+=' + (opening.offsetHeight + window.innerHeight * .42),
-        pin: true,
-        invalidateOnRefresh: true,
-      });
-      const lastReveal = timelineReveals.at(-1);
-      const gate = {
-        trigger: timelinePin,
-        animation: lastReveal,
-        lockAtStart: true,
-        startAnimation: () => lastReveal.play(),
-      };
-      gates.push(gate);
-      ScrollTrigger.sort();
-      return () => gates.splice(gates.indexOf(gate), 1);
     });
 
     const stage = find('.rp-records');
-    const records = all('.rp-record').map((panel) => ({
-      panel,
-      heading: panel.querySelector('h2'),
-      items: [...panel.querySelectorAll('li')],
-    }));
+    const records = all('.rp-record');
+    const recordMotion = gsap.matchMedia();
     const refresh = () => ScrollTrigger.refresh();
     window.addEventListener('load', refresh, { once: true });
     document.fonts?.ready.then(refresh);
-    const cleanup = () => {
-      timelineCover.revert();
+
+    if (stage) {
+      const revealRecord = (panel) => {
+        const heading = panel.querySelector('h2');
+        const items = [...panel.querySelectorAll('li')];
+        const reveal = gsap.timeline({ paused: true, defaults: { ease } });
+        reveal.from(heading, { opacity: 0, y: -10, duration: .45, immediateRender: false });
+        reveal.from(items, {
+          opacity: 0, x: -12, duration: .38,
+          stagger: { amount: .55 }, immediateRender: false,
+        }, '-=.15');
+        return reveal;
+      };
+
+      recordMotion.add('(max-width: 760px), (hover: none) and (pointer: coarse)', () => {
+        records.forEach((panel) => {
+          const reveal = revealRecord(panel);
+          ScrollTrigger.create({
+            trigger: panel,
+            start: 'top 86%',
+            end: 'bottom top',
+            once: true,
+            onEnter: (trigger) => {
+              if (trigger.progress < 1) reveal.play();
+            },
+          });
+        });
+      });
+
+      recordMotion.add('(width > 760px) and (hover: hover) and (pointer: fine)', () => {
+        stage.classList.add('rp-records-stage');
+        const reveals = records.map(revealRecord);
+        const crossfadeStart = .62;
+        const clamp = gsap.utils.clamp(0, 1);
+        let lastProgress = -1;
+        const renderStage = (trigger) => {
+          const progress = trigger.progress * records.length;
+          if (progress === lastProgress) return;
+          lastProgress = progress;
+
+          const current = Math.min(records.length - 1, Math.floor(progress));
+          const fade = current < records.length - 1
+            ? softenArrival(clamp((progress - current - crossfadeStart) / (1 - crossfadeStart)))
+            : 0;
+
+          records.forEach((panel, index) => {
+            const opacity = index === current ? 1 - fade : index === current + 1 ? fade : 0;
+            const reveal = reveals[index];
+            if (index < current || (opacity > 0 && trigger.progress === 1)) {
+              if (reveal.progress() < 1) reveal.progress(1).pause();
+            } else if (opacity > 0 && progress > 0 && reveal.progress() === 0) {
+              reveal.play();
+            }
+
+            panel.style.opacity = opacity;
+            panel.style.visibility = opacity > 0 ? 'visible' : 'hidden';
+            panel.style.pointerEvents = index === current && fade < .5
+              || index === current + 1 && fade >= .5 ? 'auto' : 'none';
+          });
+        };
+
+        const pin = ScrollTrigger.create({
+          trigger: stage,
+          start: 'top top',
+          end: () => '+=' + stage.offsetHeight * records.length,
+          pin: true,
+          invalidateOnRefresh: true,
+          onUpdate: renderStage,
+          onRefresh: renderStage,
+        });
+        renderStage(pin);
+        ScrollTrigger.create({
+          trigger: stage,
+          start: 'top 80%',
+          once: true,
+          onEnter: () => {
+            if (reveals[0].progress() === 0) reveals[0].play();
+          },
+        });
+        return () => {
+          stage.classList.remove('rp-records-stage');
+          records.forEach((panel) => {
+            panel.style.removeProperty('opacity');
+            panel.style.removeProperty('visibility');
+            panel.style.removeProperty('pointer-events');
+          });
+        };
+      });
+    }
+
+    return () => {
+      recordMotion.revert();
       window.removeEventListener('scroll', gateScroll);
-      window.removeEventListener('wheel', blockWheelDuringReveal);
       window.removeEventListener('load', refresh);
       all('[data-rp-count]').forEach((number) => { number.textContent = number.dataset.rpCount; });
-      records.forEach(({ panel }) => {
-        panel.style.removeProperty('visibility');
-        panel.style.removeProperty('pointer-events');
-        panel.style.removeProperty('opacity');
-      });
       root.classList.remove('rp-motion');
     };
-    if (!stage) return cleanup;
-
-    const readingDistance = () => window.innerHeight * .21;
-    const fadeDistance = () => window.innerHeight * .52;
-    const blankDistance = () => window.innerHeight * .21;
-    const step = () => readingDistance() + fadeDistance() + blankDistance();
-    const soften = gsap.parseEase(ease);
-    const clamp = gsap.utils.clamp(0, 1);
-
-    const reveals = records.map(({ heading, items }, index) => {
-      const reveal = gsap.timeline({ paused: true, defaults: { ease } });
-      if (index === 0) {
-        const letters = Math.max(1, heading.textContent.trim().length - 1);
-        const normalWidth = heading.querySelector('span').getBoundingClientRect().width;
-        reveal.fromTo(heading, { opacity: 0, letterSpacing: -normalWidth * .2 / letters, '--rp-record-icon-scale': .8 },
-          { opacity: 1, letterSpacing: 0, '--rp-record-icon-scale': 1, duration: .9 });
-      } else {
-        reveal.fromTo(heading, { opacity: 0, y: -10, clipPath: 'inset(0 0 100% 0)' },
-          { opacity: 1, y: 0, clipPath: 'inset(0)', duration: .7 });
-      }
-      if (items.length) {
-        gsap.set(items, { opacity: 0, clipPath: 'inset(0 100% 0 0)' });
-        reveal.to(items, {
-          opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: .72, stagger: .37,
-        });
-      }
-      return reveal;
-    });
-
-    const showPanel = (current, opacity = 1) => {
-      records.forEach(({ panel }, index) => {
-        const visible = index === current && opacity > 0;
-        panel.style.visibility = visible ? 'visible' : 'hidden';
-        panel.style.pointerEvents = visible ? 'auto' : 'none';
-        if (index === current) panel.style.opacity = String(opacity);
-      });
-    };
-    showPanel(-1);
-
-    const pendingRecord = () => reveals.findIndex((reveal) => reveal.progress() < 1);
-    let renderedRecord = -1;
-    let renderedOpacity = 1;
-    const renderStage = (pin) => {
-      const pending = pendingRecord();
-      const distance = Math.max(0, pin.scroll() - pin.start);
-      const requested = Math.min(records.length - 1, Math.floor(distance / step()));
-      const index = pending === -1 ? requested : Math.min(pending, requested);
-      const nextReveal = reveals[index + 1];
-      const canFade = reveals[index].progress() === 1 && nextReveal?.progress() === 0;
-      const localDistance = distance - index * step();
-      const opacity = canFade ? 1 - soften(clamp((localDistance - readingDistance()) / fadeDistance())) : 1;
-
-      if (index === renderedRecord && opacity === renderedOpacity) return;
-      showPanel(index, opacity);
-      renderedRecord = index;
-      renderedOpacity = opacity;
-    };
-
-    const stagePin = ScrollTrigger.create({
-      trigger: stage, start: 'top top',
-      end: () => '+=' + (step() * (records.length - 1) + readingDistance() + stage.offsetHeight),
-      pin: true, invalidateOnRefresh: true, onUpdate: renderStage,
-    });
-    // Stop wheel input at the next unfinished reveal before native scroll overshoots it.
-    // Touch, keyboard and non-cancelable wheel events still use the scroll gate.
-    const blockWheelDuringReveal = (event) => {
-      if (!event.cancelable || event.ctrlKey || event.deltaY <= 0 || Math.abs(event.deltaX) > event.deltaY) return;
-
-      const pending = pendingRecord();
-      if (pending === -1) return;
-
-      const y = stagePin.scroll();
-      const limit = Math.ceil(stagePin.start + pending * step());
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-      if (y > limit || y + event.deltaY * unit < limit) return;
-
-      const list = event.target instanceof Element ? event.target.closest('.rp-record ul') : null;
-      if (list && list.scrollTop + list.clientHeight < list.scrollHeight - 1) return;
-
-      event.preventDefault();
-      if (y < limit) window.scrollTo({ top: limit, behavior: 'instant' });
-      renderStage(stagePin);
-      reveals[pending].play();
-    };
-    window.addEventListener('wheel', blockWheelDuringReveal, { passive: false });
-    ScrollTrigger.create({
-      trigger: stage, start: 'top 76%', once: true,
-      onEnter: () => {
-        showPanel(0);
-        reveals[0].play();
-      },
-    });
-
-    reveals.forEach((reveal, index) => {
-      const enter = () => {
-        if (index && reveals[index - 1].progress() < 1) return;
-        if (reveal.progress() === 1) return;
-        renderStage(stagePin);
-        reveal.play();
-      };
-      const trigger = ScrollTrigger.create({
-        start: () => stagePin.start + index * step(),
-        end: () => stagePin.start + (index + 1) * step(),
-        onEnter: enter,
-      });
-      gates.push({ trigger, animation: reveal, lockAtStart: true, startAnimation: enter });
-    });
-
-    return cleanup;
   });
 })();
